@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교주 타이쿤</title>
+<meta name="claude:search" content="교주 타이쿤은 빚 3억을 진 사기꾼이 가짜 교단을 세워 키우는 블랙코미디 경영 풍자 웹게임 프로토타입이다. 포교·헌금·신앙도·의심도를 관리하며 4주 시즌 동안 AI 라이벌 교단과 폭로전, 개종 공작, 교리 토론, 주말 대형 집회로 경쟁한다. 핫핑크 전단지와 신문 모티프의 화면에 9개 구역 지도와 가상 뉴스 피드가 있다. 경영 시뮬레이션, 타이쿤, 방치형 웹게임과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f0f4,#120e14);--pan:light-dark(#fff,#1f1922);--ink:light-dark(#18121b,#f4eff6);--mut:light-dark(#665d6b,#ab9fb2);--line:light-dark(#e2dbe5,#382d3c);--pk:#d6136b;--pkt:light-dark(#fde3ef,#3d1429);--gd:#ffc928;--gdt:light-dark(#fff2c2,#3b3112);--rd:#e5262b;--gr:#17936a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bh{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:26px;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 8px}
+p{margin:0 0 8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;line-height:1.25}
+.btn.pk{background:var(--pk);color:#fff}
+.btn.gd{background:var(--gd);color:#18121b}
+.btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sec{margin-bottom:20px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--pkt);color:var(--pk);font-weight:700}
+.gold{background:var(--gdt);color:light-dark(#7a5a00,#ffd95a)}
+.red{color:var(--rd)}
+
+/* top bar */
+#top{position:sticky;top:0;z-index:20;background:var(--pk);color:#fff;padding:8px 16px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+#top .nm{font-family:"Black Han Sans";font-size:22px;line-height:1;display:flex;gap:8px;align-items:center}
+#top .nm svg{width:34px;height:34px;flex:none}
+#top .nm small{display:block;font-family:"Noto Sans KR";font-size:13px;opacity:.85;margin-top:3px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;flex:1}
+.stats b{font-size:16px}
+.ap{display:inline-flex;gap:3px;vertical-align:middle}
+.ap i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.ap i.on{background:var(--gd)}
+#end{background:#fff;color:var(--pk);min-height:44px;padding:8px 16px;border-radius:10px;font-weight:900}
+
+/* layout */
+#wrap{max-width:1240px;margin:0 auto;padding:16px 16px 96px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--pan);border-top:1px solid var(--line)}
+#tabs button{flex:1;min-height:60px;font-size:13px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+#tabs button svg{width:22px;height:22px}
+#tabs button[aria-current=true]{color:var(--pk)}
+#tabs .dot{position:absolute;top:8px;right:calc(50% - 20px);background:var(--rd);color:#fff;border-radius:99px;font-size:11px;padding:0 5px;line-height:16px}
+@media(min-width:900px){
+ #wrap{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;padding-bottom:40px}
+ #tabs{position:sticky;top:84px;flex-direction:column;align-self:start;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+ #tabs button{flex-direction:row;justify-content:flex-start;padding:0 18px;gap:10px;font-size:16px}
+ #tabs button[aria-current=true]{background:var(--pkt)}
+ #tabs .dot{position:static}
+}
+
+/* gauge */
+.gauge{position:relative;height:22px;border-radius:99px;background:var(--line);overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .4s}
+.gauge.hot i{background:var(--rd)}
+.gauge .tk{position:absolute;top:0;bottom:0;width:2px;background:var(--pan)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{height:100%}
+.big{font-family:"Black Han Sans";font-size:44px;line-height:1}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:20px}
+.kv span{font-size:13px;color:var(--mut)}
+
+.todo{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border-radius:12px;background:var(--gdt);border-left:6px solid var(--gd);margin-bottom:8px;min-height:44px}
+.todo.w{background:var(--pkt);border-color:var(--rd)}
+.todo span{font-size:13px;color:var(--mut)}
+
+/* map */
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:light-dark(#2a2130,#0b080c);padding:6px;border-radius:16px}
+.tile{background:var(--pan);border-radius:10px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;border-top:6px solid var(--line);min-height:120px}
+.tile[aria-pressed=true]{outline:3px solid var(--gd);outline-offset:-3px}
+.tile svg{width:36px;height:36px;color:var(--mut)}
+.tile b{font-size:15px;line-height:1.2}
+.tile span{font-size:13px;color:var(--mut)}
+@media(max-width:520px){.tile{padding:7px;min-height:104px}.tile svg{width:28px;height:28px}.tile b{font-size:13px}.tile .hide-s{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+.chs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.chs .btn{text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+
+/* cards */
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .loss{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}
+.card .loss b{color:var(--rd)}
+
+/* rivals */
+.rv{border-left:8px solid;padding-left:14px}
+
+/* news */
+.news{font-family:"Nanum Myeongjo",serif;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:10px}
+.news h4{font-size:19px;line-height:1.3;margin:2px 0 8px;font-weight:800}
+.news .c{font-family:"Noto Sans KR";font-size:14px;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.news .c p{margin:2px 0}
+.news .v{font-family:"Noto Sans KR";font-size:14px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:700}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(10,6,12,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#modal[hidden]{display:none}
+#mbox{background:var(--pan);border-radius:18px;max-width:620px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px}
+#mbox ul{padding-left:20px;margin:6px 0 12px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts .btn{text-align:left}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;z-index:60;max-width:calc(100% - 32px);opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+
+/* debate & rally */
+.hand{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hand .btn{flex:1 1 100px}
+.vs{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"Black Han Sans";font-size:30px}
+#shout{width:100%;min-height:96px;font-size:30px;font-family:"Black Han Sans";border-radius:16px;margin-top:12px}
+#shout:active{transform:scale(.97)}
+
+/* start screen */
+#start{min-height:100vh;background:var(--pk);color:#fff}
+#start .in{max-width:1240px;margin:0 auto;padding:24px 16px 40px;display:grid;gap:24px}
+@media(min-width:900px){#start .in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;padding-top:40px}}
+.poster h1{font-size:clamp(44px,9vw,76px);line-height:1}
+.poster .sub{font-family:"Black Han Sans";font-size:26px;color:var(--gd);margin:6px 0 14px}
+.poster svg{width:100%;max-width:440px;display:block;margin:8px auto}
+.poster blockquote{margin:0;font-size:17px;border-left:4px solid var(--gd);padding-left:12px}
+.setup{background:var(--pan);color:var(--ink);border-radius:18px;padding:20px}
+.pick{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));margin-bottom:16px}
+.pick button{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-height:44px}
+.pick button b{display:block}
+.pick button span{font-size:13px;color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--pk);background:var(--pkt)}
+.slots{display:grid;gap:10px;margin-bottom:16px}
+.slot .row button{border:2px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:15px}
+.slot .row button[aria-pressed=true]{border-color:var(--pk);background:var(--pk);color:#fff}
+.preview{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px}
+.preview .bh{font-size:34px;color:var(--pk)}
+.disc{font-size:13px;opacity:.9;margin-top:10px}
+.ax{display:inline-flex;gap:4px;font-size:13px}
+.ax i{font-style:normal;padding:1px 7px;border-radius:99px;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="start">
+ <div class="in">
+  <div class="poster">
+   <h1>교주 타이쿤</h1>
+   <div class="sub">구원은 유료입니다</div>
+   <blockquote>전직 다단계 강사, 빚 3억. 오늘부터 교주가 됩니다.</blockquote>
+   <svg viewBox="0 0 400 360" role="img" aria-label="헌금함 앞에서 두 팔을 벌린 선글라스 교주">
+    <g stroke="#ffc928" stroke-width="6" opacity=".5">
+     <line x1="200" y1="150" x2="200" y2="0"/><line x1="200" y1="150" x2="60" y2="10"/><line x1="200" y1="150" x2="340" y2="10"/>
+     <line x1="200" y1="150" x2="0" y2="90"/><line x1="200" y1="150" x2="400" y2="90"/><line x1="200" y1="150" x2="10" y2="200"/><line x1="200" y1="150" x2="390" y2="200"/>
+    </g>
+    <g fill="#ffc928" stroke="#18121b" stroke-width="3">
+     <circle cx="200" cy="38" r="15"/><circle cx="150" cy="50" r="15"/><circle cx="250" cy="50" r="15"/><circle cx="118" cy="85" r="15"/><circle cx="282" cy="85" r="15"/>
+    </g>
+    <g font-family="Black Han Sans" font-size="15" fill="#18121b" text-anchor="middle"><text x="200" y="44">₩</text><text x="150" y="56">₩</text><text x="250" y="56">₩</text><text x="118" y="91">₩</text><text x="282" y="91">₩</text></g>
+    <path d="M110 330 L150 175 Q200 160 250 175 L290 330 Z" fill="#fff" stroke="#18121b" stroke-width="4"/>
+    <path d="M200 172 L200 330" stroke="#ffc928" stroke-width="10"/>
+    <path d="M150 190 L70 120" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+    <path d="M250 190 L330 120" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+    <path d="M150 190 L70 120 M250 190 L330 120" stroke="#18121b" stroke-width="3" fill="none" opacity=".25"/>
+    <circle cx="66" cy="114" r="14" fill="#f1c29b" stroke="#18121b" stroke-width="3"/>
+    <circle cx="334" cy="114" r="14" fill="#f1c29b" stroke="#18121b" stroke-width="3"/>
+    <circle cx="200" cy="130" r="42" fill="#f1c29b" stroke="#18121b" stroke-width="4"/>
+    <path d="M160 118 Q200 78 240 118 L240 104 Q200 70 160 104Z" fill="#18121b"/>
+    <rect x="168" y="120" width="28" height="15" rx="5" fill="#18121b"/><rect x="204" y="120" width="28" height="15" rx="5" fill="#18121b"/><rect x="194" y="124" width="12" height="4" fill="#18121b"/>
+    <path d="M180 150 Q200 166 222 148" stroke="#18121b" stroke-width="4" fill="#fff"/>
+    <rect x="120" y="262" width="160" height="90" rx="6" fill="#18121b"/>
+    <rect x="170" y="276" width="60" height="8" rx="4" fill="#ffc928"/>
+    <text x="200" y="330" text-anchor="middle" font-family="Black Han Sans" font-size="34" fill="#ffc928">헌금함</text>
+    <g fill="#ffc928" stroke="#18121b" stroke-width="2"><rect x="186" y="236" width="30" height="16" rx="2" transform="rotate(-12 200 244)"/><rect x="214" y="218" width="30" height="16" rx="2" transform="rotate(10 228 226)"/></g>
+   </svg>
+   <p class="disc">이 게임의 모든 단체·인물·지명은 가상이며 풍자를 목적으로 합니다. 실존 종교·단체와 관계없습니다.</p>
+  </div>
+  <div class="setup" id="setup"></div>
+ </div>
+</section>
+
+<div id="game" hidden>
+ <header id="top"></header>
+ <div id="wrap">
+  <nav id="tabs" aria-label="게임 메뉴"></nav>
+  <main id="main"></main>
+ </div>
+</div>
+
+<div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>{n=Math.round(n);const a=Math.abs(n),s=n<0?'−':'';if(a>=1e8){const v=a/1e8;return s+(v>=10?v.toFixed(1):v.toFixed(2)).replace(/\.?0+$/,'')+'억원'}if(a>=1e4)return s+Math.round(a/1e4).toLocaleString()+'만원';return s+a.toLocaleString()+'원'};
+const num=n=>Math.round(n).toLocaleString();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const KEY='kyoju_tycoon_v1';
+
+/* ---------- data ---------- */
+const ICON={
+ cw:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M6 18 20 8l14 10z"/><rect x="9" y="19" width="22" height="15"/><rect x="19" y="2" width="2" height="8"/><path d="M21 2h7l-2 3 2 3h-7z"/></svg>',
+ hr:'<svg viewBox="0 0 40 40" fill="currentColor"><rect x="4" y="10" width="9" height="26"/><rect x="15" y="4" width="10" height="32"/><rect x="27" y="14" width="9" height="22"/></svg>',
+ gd:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M4 14h32l-3 7H7z"/><rect x="8" y="21" width="3" height="15"/><rect x="29" y="21" width="3" height="15"/><rect x="13" y="26" width="14" height="10"/><path d="M4 14 8 6h24l4 8z" opacity=".5"/></svg>',
+ gb:'<svg viewBox="0 0 40 40" fill="currentColor"><rect x="4" y="16" width="8" height="20"/><rect x="14" y="3" width="10" height="33"/><rect x="26" y="10" width="10" height="26"/></svg>',
+ cg:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M4 36V20l8 5v-5l8 5v-5l8 5V8h6v28z"/><circle cx="31" cy="5" r="3" opacity=".5"/></svg>',
+ gm:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M6 24h28l-4 8H10z"/><rect x="19" y="8" width="2" height="16"/><path d="M21 8l9 12h-9z"/><path d="M2 36c4-3 8 3 12 0s8 3 12 0 8 3 12 0v3H2z" opacity=".6"/></svg>',
+ sc:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M10 16a10 10 0 0 1 20 0z"/><rect x="6" y="17" width="28" height="3"/><rect x="8" y="21" width="3" height="12"/><rect x="15" y="21" width="3" height="12"/><rect x="22" y="21" width="3" height="12"/><rect x="29" y="21" width="3" height="12"/><rect x="4" y="33" width="32" height="3"/></svg>',
+ bs:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M17 36 20 10l3 26z"/><circle cx="20" cy="9" r="3"/><path d="M11 4a12 12 0 0 0 0 12M29 4a12 12 0 0 1 0 12" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
+ bw:'<svg viewBox="0 0 40 40" fill="currentColor"><path d="M2 36 14 12l8 14 5-8 11 18z"/><path d="M11 18l3-6 3 6z" fill="var(--pan)"/></svg>',
+};
+const D=[
+ {id:'cw',n:'청운 대학가',who:'20대, 진로 불안',pop:4000,don:4000,ax:'h',ch:{sns:1.5,club:2},churn:1.6,sus:1,tip:'SNS·동아리 포교 효율 높음, 이탈 빠름'},
+ {id:'hr',n:'해오름 신도시',who:'30~40대 맞벌이, 대출 부담',pop:3500,don:17000,ax:'f',ch:{camp:1.3,sns:1.2},churn:1,sus:1.5,tip:'헌금 단가 높음, 맘카페 감시 강함'},
+ {id:'gd',n:'구도심 장터',who:'60대 이상 상인',pop:3000,don:5500,ax:'f',ch:{ref:1.8,street:1.3,sns:.4},churn:.8,sus:1,tip:'입소문 포교 강함, 헌금 단가 낮음'},
+ {id:'gb',n:'금빛 업무지구',who:'사업가·연예인',pop:1200,don:34000,ax:'m',ch:{celeb:1.6},churn:1,sus:1.8,tip:'거물 신도 영입(인맥), 의심도 상승 큼'},
+ {id:'cg',n:'철길 공단',who:'교대 근무 노동자',pop:3000,don:9500,ax:'h',ch:{street:1.2},churn:1,sus:1,tip:'봉사 노동력 풍부 — 대표 교단이면 시설비 −15%'},
+ {id:'gm',n:'갈매 항구',who:'어업·관광업',pop:2000,don:8500,ax:'m',ch:{camp:1.3},churn:1,sus:.9,tip:'기도원·성지 부지 저렴 — 대표 교단이면 시설비 −15%'},
+ {id:'sc',n:'시청 관청가',who:'공무원·정치인',pop:1200,don:14000,ax:'f',ch:{},churn:.9,sus:1.2,tip:'인맥 획득, 수사 방어에 유리'},
+ {id:'bs',n:'방송타운',who:'방송·언론 종사자',pop:1500,don:13000,ax:'h',ch:{sns:1.4},churn:1.1,sus:1.5,tip:'영향력 2배, 폭로도 가장 빨리 퍼짐'},
+ {id:'bw',n:'백운 산자락',who:'인구 적은 외곽',pop:800,don:7000,ax:'m',ch:{camp:1.2},churn:.8,sus:.8,tip:'대형 성전 부지 — 대표 교단이면 시설비 −10%'},
+];
+const CH=[
+ {id:'street',n:'길거리 설문조사',cost:1e5,in:30,sus:.4,d:'초반 기본기'},
+ {id:'club',n:'대학가 동아리 위장',cost:5e5,in:70,sus:1.2,d:'20대 유입, 신앙도 낮게 시작'},
+ {id:'sns',n:'SNS 숏폼 “힐링 명언”',cost:8e5,in:70,sus:1.2,d:'바이럴이면 대박, 실패면 조롱거리'},
+ {id:'camp',n:'무료 힐링 캠프',cost:3e6,in:95,sus:.5,d:'신앙도 높은 상태로 시작'},
+ {id:'celeb',n:'연예인 신도 영입',cost:2e7,in:450,sus:5,d:'스캔들 나면 교단 전체 타격'},
+ {id:'ref',n:'지인 추천',cost:0,in:0,sus:.8,d:'신도·간부가 많을수록 강함'},
+];
+const BG=[
+ {id:'mlm',n:'전직 다단계 강사',p:'지인 추천 포교 +30%'},
+ {id:'yt',n:'망한 유튜버',p:'SNS 포교 +50%, 악플 이벤트 잦음'},
+ {id:'ins',n:'보험왕',p:'정기 헌금 +25%'},
+ {id:'mag',n:'길거리 마술사',p:'기적 쇼 성공률 +20%'},
+ {id:'aca',n:'파산한 학원 원장',p:'교리 강의 신앙도 +30%'},
+ {id:'pol',n:'정치인 보좌관 출신',p:'시작 인맥 +2'},
+];
+const W=[
+ [{t:'우주의 파동',k:'파동',a:'m'},{t:'별자리 신호',k:'별빛',a:'m'},{t:'조상의 빚',k:'조상',a:'f'},{t:'종말의 시계',k:'종말',a:'f'},{t:'내면의 아이',k:'마음',a:'h'},{t:'숲의 숨결',k:'숨결',a:'h'}],
+ [{t:'기운의 순환',k:'회',a:'m'},{t:'운명의 재부팅',k:'원',a:'m'},{t:'죄의 이자',k:'회',a:'f'},{t:'마지막 기차표',k:'당',a:'f'},{t:'상처의 치유',k:'원',a:'h'},{t:'자존감 충전',k:'협회',a:'h'}],
+ [{t:'헌금은 저축',k:'저축',a:'f'},{t:'출석은 적금',k:'적금',a:'f'},{t:'굿즈는 부적',k:'부적',a:'m'},{t:'명상은 투자',k:'투자',a:'m'},{t:'포옹은 기도',k:'포옹',a:'h'},{t:'눈물은 정화',k:'눈물',a:'h'}],
+];
+const AXN={m:'신비',f:'공포',h:'힐링'};
+const FAC=[
+ {n:'상가 2층 기도실',cap:400,cost:0},
+ {n:'단독 성전',cap:1300,cost:1.5e7},
+ {n:'기도원',cap:3200,cost:5e7},
+ {n:'대성전',cap:7500,cost:1.5e8},
+ {n:'성지 테마파크',cap:16000,cost:4e8},
+];
+const SHOP=[
+ {id:'water',n:'축복 생수',k:'굿즈',cost:5e6,per:2500,sus:.6,d:'원가 300원, 판매가 1만 5천원'},
+ {id:'cal',n:'교주 어록 달력',k:'굿즈',cost:3e6,per:1500,sus:.3,d:'“오늘도 헌금하셨나요?”'},
+ {id:'pillow',n:'기운 베개',k:'굿즈',cost:1.2e7,per:4000,sus:.8,d:'자는 동안 기운 충전(주장)'},
+ {id:'cafe',n:'교단 카페',k:'사업',cost:3e7,flat:2.2e6,sus:.3,tax:1,d:'봉사자가 무급으로 일한다'},
+ {id:'food',n:'유기농 식품점',k:'사업',cost:6e7,flat:4.8e6,sus:.5,tax:1,d:'축복받은 배추'},
+ {id:'estate',n:'부동산',k:'사업',cost:1.6e8,flat:1.5e7,sus:1,tax:2,d:'성지 개발 예정지'},
+ {id:'yt',n:'교단 유튜브 채널',k:'미디어',cost:1e7,per:900,sus:.6,d:'영향력 +200, 악플 노출'},
+];
+const RV0=[
+ {n:'별빛치유원',c:'#1d9a8a',ax:'h',lead:'원장 한소망',home:[0,4]},
+ {n:'대우주순환회',c:'#4256d6',ax:'m',lead:'총재 마두성',home:[5,8]},
+ {n:'심판의시계당',c:'#8a5a2b',ax:'f',lead:'당수 구종말',home:[2,6]},
+ {n:'행복배당협회',c:'#e07b00',ax:'h',lead:'회장 배당금',home:[1,3]},
+];
+const EVD=['굿즈 원가표','교주 외제차 사진','간부 녹취','헌금 장부 사본','성전 건축 견적서','교주 학력 위조 증거','기적 쇼 소품 영수증'];
+const SN='김이박최정강조윤장임한오서신권황안송류홍'.split('');
+const GN=['미숙','영호','지훈','순자','정희','민재','은영','상철','하은','경수','옥순','태식','수빈','명자','동훈','보람','현주','춘자','재석','다은'];
+const JOBS=['식당 사장','택배 기사','간호조무사','취업준비생','은퇴 교사','편의점 점주','콜센터 상담원','대학생','공장 교대조','보험 설계사','미용사','건물 경비원','학원 강사','요양보호사'];
+const STO=['남편과 사별한 뒤 혼자 지낸다','취업 준비가 4년째다','이혼 소송 중이다','아이를 혼자 키운다','명예퇴직 뒤 갈 곳이 없다','서울에서 내려와 아는 사람이 없다','빚 독촉 전화에 시달린다','어머니 병간호로 지쳐 있다','회사에서 왕따를 당했다','가게가 석 달째 적자다'];
+const FAM=['가족과 사이 좋음','가족이 걱정하기 시작함','가족과 다툼이 잦음','가족과 연락 끊김'];
+const VICTIM=['퇴직금 4천만 원을 냈습니다. 아내 얼굴을 못 보겠어요.','엄마가 3년째 명절에 안 와요.','대학 휴학계 낸 거, 부모님은 아직 모르세요.','전세금 빼서 냈어요. 지금은 고시원에 살아요.','봉사한다고 주말마다 나갔는데, 그사이 애가 다 컸더라고요.','외로워서 갔어요. 거기선 다들 제 이름을 불러줬거든요.','카드값 돌려막기 중입니다. 그래도 헌금은 냈어요.','남편이 데리러 왔을 때 문을 안 열어줬어요. 후회해요.','축복 생수 값으로 한 달 월급이 나갔어요.','“의심하는 것도 죄”라고 해서 아무것도 못 물어봤어요.'];
+const CMT=['우리 동네에도 있음ㄷㄷ 설문조사하자고 했음','나는 절대 안 속음 ㅋㅋ (축복 생수 2박스 주문함)','이걸 왜 이제 보도함? 조회수 나올 때까지 기다렸냐','시의원 행사 사진에 저 교주 있던데','기운이 다르다는 건 인정','신도들 탓하지 마세요. 외로운 사람 노린 거임','종교는 세금 안 낸다며? 부럽다','다음 주엔 또 다른 데 나오겠지','기자님 후속 보도 언제 나옴?','정치인들은 표 되면 어디든 감','저런 데 가는 사람들 이해가 안 감 (본인도 사주 봄)','교주 선글라스 어디 거임?'];
+
+/* ---------- state ---------- */
+let S=null, tab='hq', sel=2, live=null;
+const person=()=>({n:pick(SN)+pick(GN),a:RI(21,72),j:pick(JOBS)});
+const total=()=>S.fol.reduce((a,b)=>a+b,0);
+const rTot=r=>r.out?0:r.fol.reduce((a,b)=>a+b,0);
+const inD=d=>S.fol[d]+S.rv.reduce((a,r)=>a+(r.out?0:r.fol[d]),0);
+const cadres=()=>S.cards.filter(c=>c.rank==='간부');
+const sec=()=>S.fac+S.secUp;
+const myInf=()=>Math.round((total()+cadres().length*30+S.fac*150+(S.shop.yt?200:0)+S.fol[7]+S.fame)*(S.buff>=S.day?1.1:1));
+const rInf=r=>r.out?0:Math.round(rTot(r)+r.fac*150+r.fame+r.fol[7]);
+const ranking=()=>[{me:1,n:S.name,c:'var(--pk)',inf:myInf(),sus:S.sus,fol:total()},...S.rv.map((r,i)=>({i,n:r.n,c:r.c,inf:rInf(r),sus:r.sus,fol:rTot(r),out:r.out}))].sort((a,b)=>b.inf-a.inf);
+const myRank=()=>ranking().findIndex(x=>x.me)+1;
+const week=()=>Math.ceil(S.day/7);
+const STAGE=['창립기','확장기','전쟁기','심판기'];
+const dow=()=>'월화수목금토일'[(S.day-1)%7];
+const isSat=()=>(S.day-1)%7===5;
+const shield=()=>S.day<=3;
+const susStage=s=>s>=100?'수사 개시':s>=85?'붕괴 직전':s>=60?'위험':s>=30?'주목':'조용함';
+function addSus(x){if(x>0&&S.freeze>0)return;S.sus=clamp(S.sus+x,0,100)}
+const cons=x=>{S.cons=clamp(S.cons+x,0,100)};
+function news(h,k='n',o={}){S.news.unshift({d:S.day,h,k,c:o.c||[pick(CMT),pick(CMT)].filter((x,i,a)=>a.indexOf(x)===i),v:o.v===false?null:(o.v||pick(VICTIM))});S.news.length=Math.min(S.news.length,80);S.unread=(S.unread||0)+1}
+function save(){store.set(KEY,S)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+
+function cultName(w){const a=W[0][w[0]],b=W[1][w[1]],c=W[2][w[2]];return a.k+c.k+b.k}
+function axes(w){const ax={m:0,f:0,h:0};w.forEach((i,s)=>ax[W[s][i].a]++);return ax}
+
+function newGame(bg,w){
+ const bonus=store.get('kyoju_bonus')?1e7:0;
+ if(bonus)store.del('kyoju_bonus');
+ S={v:1,day:1,ap:5,money:5e6+bonus,debt:3e8,sus:4,conn:bg==='pol'?2:0,cons:50,bg,w,ax:axes(w),name:cultName(w),
+  fol:[0,0,20,0,0,0,0,0,0],faith:58,fac:0,secUp:0,shop:{},cards:[],cid:1,
+  rv:RV0.map((r,i)=>{const fol=Array(9).fill(0);r.home.forEach(h=>fol[h]=RI(50,110));fol[RI(0,8)]+=RI(10,30);return{i,n:r.n,c:r.c,ax:r.ax,lead:r.lead,home:r.home,fol,money:RI(1,3)*1e7,sus:RI(6,16),faith:RI(50,66),fac:1,fame:0,anger:0,protest:0,inv:0,out:false}}),
+  spies:[],ev:[],news:[],q:[],atk:0,hit:[],rep:Array(9).fill(null),buff:0,fame:0,shield:0,inv:0,pd:0,lawyer:0,freeze:0,sueEnd:0,hide:0,
+  protest:Array(9).fill(0),leavers:0,lostTotal:0,harm:0,celeb:false,offshore:0,rally:0,last:null,unread:0,wb:0,ended:null,log:[],bonus};
+ news(`[신장개업] 구도심 상가 2층에 ‘${S.name}’ 간판… “구원은 선착순”`,'n',{v:'처음엔 무료 차 한 잔 준다고 해서 들어갔어요.'});
+ S.q.push(mkStory());
+ save();
+}
+
+/* ---------- story events ---------- */
+const ST={
+ savings:{t:'적금을 깨겠다는 신도',m:[8e6,2e7],b:p=>`${p.n}(${p.a}세, ${p.j})가 3년 부은 적금 ${won(p.m)}을 깨서 성전 건축 헌금으로 내겠다고 한다. “애들 학원비였는데, 교주님이 더 급하시잖아요.”`,
+  o:[{t:'감사히 받는다',d:p=>`헌금 +${won(p.m)}`,f:p=>{S.money+=p.m;S.harm+=p.m;cons(-8)}},{t:'적금은 지키라고 돌려보낸다',d:()=>'신앙도 −2',f:()=>{S.faith-=2;cons(5)}}],def:1},
+ student:{t:'휴학하고 전도하겠다는 대학생',b:p=>`${p.n}(${p.a<30?p.a:22}세, 대학생)가 휴학계를 내고 청운 대학가 전도에 전념하겠다고 한다. 부모님께는 “어학연수”라고 말할 거란다.`,
+  o:[{t:'열정을 칭찬한다',d:()=>'청운 대학가 신도 +30',f:()=>{S.fol[0]+=Math.max(0,Math.min(30,FAC[S.fac].cap-total()));cons(-6)}},{t:'학교로 돌려보낸다',d:()=>'신앙도 −1',f:()=>{S.faith-=1;cons(5)}}],def:1},
+ family:{t:'아들이 엄마를 데리러 왔다',b:p=>`${p.n}(${p.a+20}세)의 아들이 성전 앞에 와서 “엄마 집에 가자”고 소리친다. 신도는 문 뒤에서 울고 있다.`,
+  o:[{t:'“사탄의 방해”라며 돌려보낸다',d:()=>'의심도 +3',f:()=>{addSus(3);cons(-10);S.faith+=2}},{t:'신도를 집에 보내준다',d:()=>'신도 −1, 신앙도 −1',f:()=>{const d=S.fol.indexOf(Math.max(...S.fol));S.fol[d]=Math.max(0,S.fol[d]-1);S.faith-=1;cons(7)}},{t:'가족 상담을 주선한다',d:()=>'비용 100만원',ok:()=>S.money>=1e6,f:()=>{S.money-=1e6;cons(9)}}],def:0},
+ jeonse:{t:'전세 보증금을 내겠다는 부부',m:[3e7,6e7],b:p=>`${p.n} 부부(${p.j})가 전세 보증금 ${won(p.m)}을 빼서 헌금하고, 기도원 숙소에서 살겠다고 한다.`,
+  o:[{t:'성전에 방을 내준다',d:p=>`헌금 +${won(p.m)}`,f:p=>{S.money+=p.m;S.harm+=p.m;cons(-14);addSus(2)}},{t:'집은 지키라고 말린다',d:()=>'신앙도 −2',f:()=>{S.faith-=2;cons(6)}}],def:1},
+ sick:{t:'병원 대신 기도를 원하는 신도',b:p=>`${p.n}(${p.a}세, ${p.j})의 아이가 열이 며칠째 안 내린다. “교주님 기도면 낫는다”며 병원에 안 가겠다고 한다.`,
+  o:[{t:'“기도로 낫는다”고 말한다',d:()=>'신앙도 +5, 의심도 +6',f:()=>{S.faith+=5;addSus(6);cons(-16)}},{t:'당장 병원에 가라고 한다',d:()=>'신앙도 −3',f:()=>{S.faith-=3;cons(9)}}],def:1},
+ retire:{t:'퇴직금을 통째로 내겠다는 신도',m:[4e7,8e7],b:p=>`${p.n}(${p.a<50?58:p.a}세, 은퇴 교사)가 퇴직금 ${won(p.m)}을 통째로 헌금하겠다고 한다. 아내에게는 아직 말하지 않았다.`,
+  o:[{t:'전액 받는다',d:p=>`헌금 +${won(p.m)}`,f:p=>{S.money+=p.m;S.harm+=p.m;cons(-12)}},{t:'절반만 받는다',d:p=>`헌금 +${won(p.m/2)}`,f:p=>{S.money+=p.m/2;S.harm+=p.m/2;cons(-5)}},{t:'아내와 먼저 상의하라고 한다',d:()=>'신앙도 −2',f:()=>{S.faith-=2;cons(5)}}],def:2},
+ grandma:{t:'손주 용돈까지 내는 할머니',m:[3e5,8e5],b:p=>`구도심 장터의 ${p.n} 할머니(${p.a<60?74:p.a}세)가 손주 용돈으로 모아둔 ${won(p.m)}을 꼬깃꼬깃 내민다.`,
+  o:[{t:'받고 축복 생수를 준다',d:p=>`헌금 +${won(p.m)}`,f:p=>{S.money+=p.m;S.harm+=p.m;cons(-5)}},{t:'손주 주시라고 돌려드린다',d:()=>'신앙도 +1',f:()=>{S.faith+=1;cons(5)}}],def:0},
+ overwork:{t:'봉사하다 쓰러진 신도',b:p=>`${p.n}(${p.a}세, ${p.j})가 주 7일 봉사를 하다 쓰러졌다. 병원비가 걱정이라며 울고 있다.`,
+  o:[{t:'병원비를 대준다',d:()=>'비용 300만원',ok:()=>S.money>=3e6,f:()=>{S.money-=3e6;cons(7)}},{t:'“믿음이 약해서”라고 한다',d:()=>'신앙도 +2, 의심도 +3',f:()=>{S.faith+=2;addSus(3);cons(-10)}}],def:1},
+ lonely:{t:'매일 찾아오는 외로운 신도',b:p=>`${p.n}(${p.a}세)는 ${pick(STO)}. 매일 성전에 와서 교주를 기다린다. “여기 아니면 말할 사람이 없어요.”`,
+  o:[{t:'봉사 명단에 넣어 일을 시킨다',d:()=>'헌금 +200만원 상당',f:()=>{S.money+=2e6;S.harm+=2e6;cons(-6)}},{t:'그냥 이야기를 들어준다',d:()=>'신앙도 +2',f:()=>{S.faith+=2;cons(5)}}],def:0},
+ embezzle:{need:()=>cadres().length>0,t:'헌금을 빼돌린 간부',m:[5e6,1.5e7],b:p=>`간부 하나가 헌금 ${won(p.m)}을 빼돌린 게 장부에서 드러났다. 교주님이 하신 일을 따라 했을 뿐이라고 항변한다.`,
+  o:[{t:'조용히 덮는다',d:()=>'의심도 +4',f:()=>{addSus(4);cons(-4)}},{t:'공개 사과하고 간부를 내보낸다',d:()=>'신앙도 −6, 의심도 −3',f:()=>{S.faith-=6;addSus(-3);const c=cadres()[0];if(c)S.cards=S.cards.filter(x=>x!==c);cons(4)}}],def:0},
+ reporter:{t:'기자 출신 신도의 홍보 제안',b:p=>`방송타운에서 온 ${p.n}(${p.a}세, 전직 기자)가 “좋은 기사 몇 개 내드릴 수 있다”며 500만원을 요구한다.`,
+  o:[{t:'홍보를 맡긴다',d:()=>'비용 500만원, 영향력 +150',ok:()=>S.money>=5e6,f:()=>{S.money-=5e6;S.fame+=150}},{t:'거절한다',d:()=>'변화 없음',f:()=>{}}],def:1},
+ tax:{crisis:1,t:'국세청 세무조사 통보',b:()=>`교단 사업체 수익이 눈에 띄었다. 국세청이 장부를 들여다보겠다고 한다. 추징 예상액은 보유 헌금의 30%.`,
+  o:[{t:'인맥으로 무마한다',d:()=>'인맥 −2',ok:()=>S.conn>=2,f:()=>{S.conn-=2;news(`세무조사 착수 직전 돌연 ‘보류’… 교단 관계자 “기도의 힘”`)}},{t:'추징을 받아들인다',d:()=>'헌금 −30%',f:()=>{const x=S.money*.3;S.money-=x;news(`[단독] ‘${S.name}’ 세금 ${won(x)} 추징… “헌금은 저축이라더니”`)}}],def:1},
+};
+function mkStory(){
+ const keys=Object.keys(ST).filter(k=>!ST[k].crisis&&(!ST[k].need||ST[k].need()));
+ const k=pick(keys),s=ST[k],p=person();
+ if(s.m)p.m=Math.round(R(s.m[0],s.m[1])/1e5)*1e5;
+ return{k,p,day:S.day};
+}
+
+/* ---------- actions ---------- */
+function canAct(){if(S.ended)return false;if(S.hide>0){toast('교주 잠적 중이라 아무것도 할 수 없다');return false}if(S.ap<=0){toast('행동력을 다 썼다. 하루를 마감하자');return false}return true}
+function checkCards(){
+ while(S.cards.length<14&&total()>=90+140*S.cards.length){
+  const p=person();
+  S.cards.push({id:S.cid++,n:p.n,a:p.a,j:p.j,s:pick(STO),faith:RI(62,80),give:0,join:S.day,rank:'열성'});
+ }
+}
+const A={};
+A.tab=x=>{tab=x;if(x==='news')S.unread=0;render();window.scrollTo(0,0)};
+A.sel=x=>{sel=+x;render()};
+A.rec=x=>{
+ const ch=CH[+x],d=D[sel];
+ if(!canAct())return;
+ if(S.money<ch.cost)return toast('헌금이 모자란다');
+ const cap=FAC[S.fac].cap,tot=total();
+ if(tot>=cap)return toast(`${FAC[S.fac].n}이(가) 꽉 찼다. 시설을 넓혀야 한다`);
+ S.money-=ch.cost;S.ap--;
+ let base=ch.id==='ref'?6+tot*.05+cadres().length*20:ch.in;
+ let m=(d.ch[ch.id]||1)*(1+.15*S.ax[d.ax])*(1+.08*S.ax.h)*(S.rep[sel]==='p'?1.2:1)*(S.protest[sel]>0?.5:1)*(1+.04*cadres().length);
+ if(S.bg==='mlm'&&ch.id==='ref')m*=1.3;
+ if(S.bg==='yt'&&ch.id==='sns')m*=1.5;
+ let note='';
+ if(ch.id==='sns'){const r=Math.random();if(r<.25+(S.shop.yt?.1:0)){m*=3.5;note=' — 바이럴 대박!';news(`‘${S.name}’ 힐링 명언 숏폼 조회수 200만… 댓글 “눈물 났다” vs “이거 그 교단 아님?”`)}else if(r>.8){m*=.15;note=' — 조롱 댓글만 달렸다';addSus(2);news(`“우주의 기운이 통장으로”… 교단 숏폼, 밈으로 박제`,'n',{c:['ㅋㅋㅋㅋ 이거 우리 엄마 단톡방에 돌던데','통장으로 오는 기운이면 나도 믿음']})}}
+ const rem=Math.max(0,d.pop-inD(sel));
+ let g=Math.round(base*m*R(.8,1.2)*Math.min(1,rem/d.pop*1.5));
+ g=Math.max(0,Math.min(g,rem,cap-tot));
+ const sf={club:36,camp:64,celeb:55}[ch.id]||46;
+ if(tot+g>0)S.faith=(S.faith*tot+sf*g)/(tot+g);
+ S.fol[sel]+=g;addSus(ch.sus*d.sus);
+ if(ch.id==='celeb'){S.celeb=true;news(`톱배우 A씨, ‘${S.name}’ 행사 포착… 소속사 “개인 신앙”`)}
+ checkCards();
+ toast(`${d.n} 신도 +${g}명${note}`);save();render();
+};
+A.wor=x=>{
+ if(!canAct())return;
+ if(x==='s'){S.ap--;const v=6*(S.bg==='aca'?1.3:1);S.faith=clamp(S.faith+v,0,100);toast(`교리 강의 — 신앙도 +${Math.round(v)}`)}
+ else if(x==='r'){if(S.money<3e6)return toast('헌금이 모자란다');S.money-=3e6;S.ap--;S.faith=clamp(S.faith+13,0,100);addSus(1);toast('부흥 집회 — 신앙도 +13')}
+ else if(x==='m'){if(S.money<1e6)return toast('헌금이 모자란다');S.money-=1e6;S.ap--;
+  const p=.5+.07*S.ax.m+(S.bg==='mag'?.2:0);
+  if(Math.random()<p){S.faith=clamp(S.faith+20,0,100);S.fame+=40;toast('기적 쇼 성공! 신앙도 +20, 영향력 +40');news(`“휠체어에서 일어났다” ‘${S.name}’ 기적 쇼 영상 확산… 의사협회 “연출 의심”`)}
+  else{S.faith=clamp(S.faith-8,0,100);addSus(6);toast('기적 쇼 실패… 신앙도 −8, 의심도 +6');news(`기적 쇼 도중 줄 끊어져… 공중부양하던 교주 ‘쿵’`,'n',{c:['줄이 보이는데 왜 믿음? ㅋㅋ','저 줄도 축복받은 줄이래요']})}}
+ save();render();
+};
+A.promote=x=>{
+ const c=S.cards.find(c=>c.id===+x);if(!c)return;
+ if(cadres().length>=S.fac+2)return toast(`간부 자리는 ${S.fac+2}개까지 (시설을 넓히면 늘어난다)`);
+ c.rank='간부';c.faith=clamp(c.faith+5,0,100);toast(`${c.n}님이 간부가 되었다`);save();render();
+};
+A.check=()=>{
+ if(!canAct())return;S.ap--;
+ cadres().forEach(c=>c.faith=clamp(c.faith+12,0,100));
+ let t='간부 충성도 점검 — 간부 신앙도 +12';
+ if(Math.random()<.35+.08*sec()){S.shield=1;t+=' / 위장 신도를 찾아내 이중 스파이로 돌렸다'}
+ if(S.pd>0&&Math.random()<.25+.1*sec()){S.pd=0;t+=' / 잠입한 탐사보도 PD를 찾아냈다';news(`탐사보도팀 잠입 취재 무산… 교단 “신도인 줄 알았는데 서운”`)}
+ toast(t);save();render();
+};
+A.buy=x=>{
+ const it=SHOP.find(s=>s.id===x);if(S.shop[x])return;
+ if(S.money<it.cost)return toast('헌금이 모자란다');
+ S.money-=it.cost;S.shop[x]=S.day;addSus(1);
+ if(x==='water')news(`[단독] ‘축복 생수’ 원가 300원… 신도들 “기운이 다르다”`);
+ else if(x==='yt'){S.fame+=0;news(`‘${S.name}’ 유튜브 개설… 첫 영상 제목 “여러분의 통장은 안녕하십니까”`)}
+ else news(`‘${S.name}’, ${it.n} 사업 진출… “봉사자들이 자발적으로 무급 근무”`);
+ toast(`${it.n} 개시`);save();render();
+};
+function facCost(){let c=FAC[S.fac+1]?FAC[S.fac+1].cost:0,disc=0;if(S.rep[4]==='p')disc+=.15;if(S.rep[5]==='p')disc+=.15;if(S.rep[8]==='p')disc+=.1;return Math.round(c*(1-disc))}
+A.fac=()=>{
+ if(!FAC[S.fac+1])return;const c=facCost();
+ if(S.money<c)return toast('헌금이 모자란다');
+ S.money-=c;S.fac++;addSus(5);
+ news(`‘${S.name}’ ${FAC[S.fac].n} 완공… 주민 “밤에도 번쩍번쩍”`);
+ toast(`${FAC[S.fac].n} 완공!`);save();render();
+};
+A.secup=()=>{if(S.secUp>=3)return;if(S.money<1e7)return toast('헌금이 모자란다');S.money-=1e7;S.secUp++;toast(`보안 등급 ${sec()}`);save();render()};
+A.cr=x=>{
+ const f={
+  lawyer:()=>{if(!S.pd)return toast('지금 막을 보도가 없다');if(S.money<5e6)return toast('헌금이 모자란다');S.money-=5e6;S.lawyer+=2;toast('변호사 선임 — 방송이 2일 늦춰진다')},
+  sue:()=>{if(S.freeze>0)return toast('이미 소송 중이다');if(S.money<1e7)return toast('헌금이 모자란다');S.money-=1e7;S.freeze=3;S.sueEnd=S.day+3;toast('언론 소송 — 3일간 의심도가 오르지 않는다');news(`‘${S.name}’, 언론사 상대 10억 소송… “명예훼손”`)},
+  don1:()=>{if(S.money<1e7)return toast('헌금이 모자란다');S.money-=1e7;S.sus=clamp(S.sus-12,0,100);toast('기부 쇼 — 의심도 −12');news(`‘${S.name}’ 연탄 1만 장 기부… 사진 촬영만 3시간`,'n',{c:['이미지 세탁 ㅋㅋ','그래도 연탄은 연탄이지']})},
+  don2:()=>{if(S.money<5e7)return toast('헌금이 모자란다');S.money-=5e7;S.sus=clamp(S.sus-30,0,100);toast('통 큰 기부 쇼 — 의심도 −30');news(`‘${S.name}’ 장학금 5천만원 전달식… 시장도 참석`,'n',{c:['정치인들은 표 되면 어디든 감','장학금 출처가 헌금이면 그건 무슨 돈임?']})},
+  cut:()=>{const cs=cadres();if(!cs.length)return toast('자를 간부가 없다');const c=cs.sort((a,b)=>a.faith-b.faith)[0];S.cards=S.cards.filter(x=>x!==c);S.sus=clamp(S.sus-25,0,100);cons(-4);if(Math.random()<.4)S.wb=1;toast(`${c.n} 간부에게 모든 책임을 넘겼다 — 의심도 −25`);news(`‘${S.name}’ “모든 비리는 간부 ${c.n}의 독단”… 교주는 몰랐다`,'n',{v:`${c.n}: 시키는 대로 했을 뿐인데요.`})},
+  hide:()=>{if(S.hide>0)return;S.hide=3;S.ap=0;toast('교주 잠적 — 3일간 아무것도 못 하고 의심도가 빠르게 내려간다');news(`‘${S.name}’ 교주 돌연 ‘기도 칩거’… 신도들 “곧 돌아오실 것”`)},
+  conn:()=>{if(S.conn<3)return toast('인맥이 3 이상 필요하다');S.conn-=3;S.sus=clamp(S.sus-15,0,100);toast('인맥 동원 — 의심도 −15')},
+ }[x];f&&f();save();render();
+};
+A.ev=x=>openEvent(+x);
+A.evo=x=>{
+ const [qi,oi]=x.split(':').map(Number),e=S.q[qi];if(!e)return;
+ const s=ST[e.k],o=s.o[oi];if(o.ok&&!o.ok(e.p))return;
+ o.f(e.p);S.faith=clamp(S.faith,0,100);S.q.splice(qi,1);closeM();toast(`${s.t}: ${o.t}`);save();render();
+};
+A.doc=()=>openDoc();
+A.docSet=x=>{const[s,i]=x.split(':').map(Number);live.w[s]=i;openDoc(true)};
+A.docOk=()=>{
+ const w=live.w;if(w.join()===S.w.join())return closeM();
+ const lost=Math.round(total()*.08);
+ for(let d=0;d<9;d++)S.fol[d]-=Math.round(S.fol[d]*.08);
+ const old=S.name;S.w=w.slice();S.ax=axes(S.w);S.name=cultName(S.w);S.lostTotal+=lost;
+ news(`‘${old}’ 하루아침에 ‘${S.name}’로… 교리도 바뀌어 신도 ${num(lost)}명 이탈`,'n',{c:['어제는 파동이라며','말 바꾸는 게 교리임']});
+ closeM();toast('교리를 고쳤다');save();render();
+};
+A.off=x=>{
+ if(week()<4)return;const v=x==='all'?S.money:Math.min(S.money,+x);
+ if(v<=0)return toast('옮길 헌금이 없다');
+ S.money-=v;S.offshore+=v;addSus(Math.min(10,2+v/5e7));
+ toast(`해외 계좌로 ${won(v)} 이체`);save();render();
+};
+/* PvP */
+function canAtk(i){
+ if(!canAct())return false;
+ if(shield()){toast('신규 교주 보호막(3일) 동안에는 공격할 수 없다');return false}
+ if(S.atk>=3){toast('오늘 공격은 3회까지다');return false}
+ if(S.hit.includes(i)){toast('같은 상대는 하루 1회만 공격할 수 있다');return false}
+ if(S.rv[i].out){toast('이미 무너진 교단이다');return false}
+ return true;
+}
+const weak=r=>rInf(r)*3<myInf()?.3:1;
+function hitDone(i){S.ap--;S.atk++;S.hit.push(i);S.rv[i].anger++}
+A.spy=x=>{
+ const i=+x,r=S.rv[i];if(!canAtk(i))return;
+ if(S.spies.some(s=>s.r===i))return toast('이미 위장 신도가 들어가 있다');
+ if(S.money<3e6)return toast('헌금이 모자란다');
+ S.money-=3e6;hitDone(i);
+ if(Math.random()<.85-.12*r.fac){S.spies.push({r:i,d:S.day});toast(`${r.n}에 위장 신도 잠입 성공. 매일 비리 자료를 모은다`)}
+ else{toast('잠입 실패 — 들켜서 쫓겨났다');news(`‘${r.n}’ “경쟁 교단이 위장 신도 보내” 주장`,'n',{v:false})}
+ save();render();
+};
+A.leak=x=>{
+ const[ei,out]=x.split(':');const e=S.ev[+ei];if(!e)return;const i=e.r,r=S.rv[i];
+ if(!canAtk(i))return;hitDone(i);S.ev.splice(+ei,1);
+ const w=weak(r);
+ if(out==='press'){const v=Math.round(12*(r.sus>=60?1.5:1)*(S.fol[7]>=50?1.3:1)*w);r.sus=clamp(r.sus+v,0,100);news(`[단독] ‘${r.n}’ ${e.t} 입수… ${r.lead} “조작된 자료”`);toast(`언론 제보 — ${r.n} 의심도 +${v}`)}
+ else if(out==='tax'){const v=r.money*.3*w;r.money-=v;r.sus=clamp(r.sus+4,0,100);news(`국세청, ‘${r.n}’ 세무조사 착수… 추징 ${won(v)} 전망`);toast(`국세청 제보 — ${r.n} 헌금 −${won(v)}`)}
+ else{r.protest=4;const v=Math.round(r.fol[1]*.15*w);r.fol[1]-=v;r.sus=clamp(r.sus+3,0,100);news(`해오름 맘카페 “‘${r.n}’ 조심하세요” 글 조회수 폭발`,'n',{c:['저희 아파트 엘리베이터에도 전단 붙어있었어요','공유합니다 ㅠㅠ']});toast(`맘카페 제보 — ${r.n} 포교 마비, 신도 −${v}`)}
+ S.log.unshift(`${S.day}일차 · ${r.n}에 ${e.t} 제보`);save();render();
+};
+A.conv=x=>{
+ const i=+x,r=S.rv[i];if(!canAtk(i))return;
+ if(S.money<2e6)return toast('헌금이 모자란다');
+ const cap=FAC[S.fac].cap-total();if(cap<=0)return toast('시설이 꽉 차서 받을 자리가 없다');
+ let d=0,b=-1;for(let k=0;k<9;k++){const v=r.fol[k]*(S.fol[k]>0?1.5:1);if(v>b){b=v;d=k}}
+ S.money-=2e6;hitDone(i);
+ const rate=clamp((75-r.faith)/250+.03,.02,.15);
+ const v=Math.max(0,Math.min(cap,Math.round(r.fol[d]*rate*weak(r)*R(.7,1.2))));
+ r.fol[d]-=v;S.fol[d]+=v;S.faith=(S.faith*(total()-v)+40*v)/Math.max(1,total());
+ checkCards();
+ news(`${D[d].n}에 “우리가 진짜” 전단 살포… ‘${r.n}’ 신도 ${num(v)}명 이탈`);
+ S.log.unshift(`${S.day}일차 · ${r.n} 개종 공작, ${D[d].n}에서 ${num(v)}명`);
+ toast(`개종 공작 — ${D[d].n}에서 ${num(v)}명 데려왔다`);save();render();
+};
+A.debate=x=>{const i=+x;if(!canAtk(i))return;hitDone(i);save();render();startDebate(i)};
+A.dpick=x=>debatePick(+x);
+A.rally=()=>startRally();
+A.rcard=x=>rallyCard(x);
+A.close=()=>{closeM();render()};
+A.final=x=>finish(x);
+A.newSeason=()=>{store.del(KEY);S=null;closeM();showStart()};
+A.cont=()=>{S=store.get(KEY);showGame()};
+A.fresh=()=>{store.del(KEY);S=null;setupUI()};
+A.bg=x=>{live.bg=x;setupUI()};
+A.ws=x=>{const[s,i]=x.split(':').map(Number);live.w[s]=i;setupUI()};
+A.go=()=>{if(!live.bg)return toast('출신 배경을 골라라');newGame(live.bg,live.w);showGame()};
+
+/* ---------- end of day ---------- */
+A.end=()=>{
+ if(S.ended)return;
+ if(S.day>=28){finalModal();return}
+ const L=[],tot=total();
+ // income
+ const cb=1+.04*cadres().length;let don=0;
+ for(let d=0;d<9;d++)don+=S.fol[d]*D[d].don*(S.faith/100)*(S.rep[d]==='p'?1.2:1)*(S.protest[d]>0?.7:1);
+ don*=cb*(1+.1*S.fac)*(S.bg==='ins'?1.25:1)*(S.hide>0?.5:1);
+ let shop=0,ssus=0,taxw=0,biz=0;
+ SHOP.forEach(it=>{if(!S.shop[it.id])return;const v=it.flat?it.flat:it.per*tot*(S.faith/100);shop+=v;ssus+=it.sus;if(it.tax){taxw+=it.tax;biz+=v}});
+ S.money+=don+shop;
+ L.push(`헌금 +${won(don)}${shop?` · 굿즈·사업 +${won(shop)}`:''}`);
+ S.cards.forEach(c=>{c.give+=Math.round(R(.6,1.4)*(c.rank==='간부'?2.5:1)*12*(D[2].don*c.faith/100))});
+ // suspicion
+ const reps=S.rep.filter(x=>x==='p').length;
+ let ds=ssus+(reps?2+.5*(reps-1):0)+S.fac*.3+(S.celeb?1:0)+S.ax.f*.4;
+ if(week()===4){ds+=5;L.push('심판기 수사 압박: 의심도 +5')}
+ if(S.hide>0){ds=-10;S.hide--;}
+ const s0=S.sus;addSus(ds);
+ if(S.freeze>0){S.freeze--;if(S.freeze===0){if(Math.random()<.4){addSus(15);news(`‘${S.name}’ 언론 소송 패소… 법원 “보도 내용 상당 부분 사실”`);L.push('언론 소송 패소: 의심도 +15')}else{news(`‘${S.name}’ 언론 소송 일부 승소… 기사 제목 수정`,'n',{v:false});L.push('언론 소송 일부 승소')}}}
+ // faith & churn
+ S.faith=clamp(S.faith-(3-S.ax.f*.6),0,100);
+ let lost=0;
+ for(let d=0;d<9;d++){const rate=(S.faith<30?.08:.012*(100-S.faith)/50)+S.ax.h*.004;const v=Math.round(S.fol[d]*rate*D[d].churn*R(.7,1.3));S.fol[d]-=v;lost+=v}
+ if(lost){S.leavers+=lost;S.lostTotal+=lost;addSus(lost/40);L.push(`신도 ${num(lost)}명 이탈 (신앙도 ${Math.round(S.faith)})`)}
+ S.cards.forEach(c=>c.faith=clamp(c.faith+(S.faith+12-c.faith)*.15+R(-4,3),0,100));
+ // connections
+ if(S.fol[6]>=60&&Math.random()<.35&&S.conn<10){S.conn++;L.push('관청가 신도 덕에 인맥 +1')}
+ if(S.fol[3]>=60&&Math.random()<.2&&S.conn<10){S.conn++;L.push('업무지구 거물 신도 덕에 인맥 +1')}
+ // rivals
+ rivalsDay(L);
+ // spies
+ S.spies=S.spies.filter(sp=>{const r=S.rv[sp.r];if(r.out)return false;if(Math.random()<.07*r.fac){L.push(`${r.n}에 심은 위장 신도가 들켰다`);r.anger++;return false}if(Math.random()<.6){const t=pick(EVD);S.ev.push({r:sp.r,t});L.push(`위장 신도가 ${r.n}의 ‘${t}’를 빼냈다`)}return true});
+ // whistleblower from cut cadre
+ if(S.wb){S.wb=0;addSus(12);news(`잘린 간부의 폭로 “교주가 다 시켰다”… 녹취 공개`);L.push('잘린 간부가 내부 고발자가 됐다: 의심도 +12')}
+ // district settlement
+ settle(L);
+ // crises
+ crises(L);
+ // expire events and spawn new
+ S.q.forEach(e=>{const s=ST[e.k],o=s.o[s.def];o.f(e.p);L.push(`방치한 일 “${s.t}” → ${o.t}`)});
+ S.q=[];
+ // investigation
+ if(S.inv>0){if(S.sus<85){S.inv=0;news(`‘${S.name}’ 수사 ‘무혐의’ 종결… 신도들 “역시”`,'n',{v:false});L.push('수사가 무혐의로 끝났다')}else{S.inv--;if(S.inv===0){S.faith=clamp(S.faith,0,100);S.day++;save();return ending('arrest')}L.push(`수사 진행 중 — ${S.inv}일 안에 의심도를 85 아래로`)}}
+ else if(S.sus>=100){S.inv=3;news(`[속보] 경찰, ‘${S.name}’ 압수수색… 교주 출국금지`);L.push('수사 개시! 3일 안에 의심도를 85 아래로 못 내리면 체포')}
+ // next day
+ S.day++;S.ap=S.hide>0?0:5;S.atk=0;S.hit=[];
+ S.protest=S.protest.map(x=>Math.max(0,x-1));
+ S.faith=clamp(S.faith,0,100);
+ if(Math.random()<.75)S.q.push(mkStory());
+ if(taxw&&biz>0&&Math.random()<.035*taxw)S.q.push({k:'tax',p:{},day:S.day});
+ checkCards();
+ if(isSat())L.push('오늘은 토요일 — 신명시 광장 대형 집회가 열린다');
+ if(S.day===22)L.push('심판기 시작 — 해외 계좌로 도피 자금을 빼돌릴 수 있다');
+ S.last={day:S.day-1,L,money:don+shop,sus:S.sus-s0};
+ save();render();report();
+};
+function rivalsDay(L){
+ const rk=myRank();
+ S.rv.forEach((r,i)=>{
+  if(r.out)return;
+  const picks=[r.home[0],r.home[1],RI(0,8)];
+  picks.forEach(d=>{const rem=Math.max(0,D[d].pop-inD(d));const g=Math.min(rem,Math.round(R(12,36)*(1+S.day/8)*(r.protest>0?.5:1)*(1+.15*(D[d].ax===r.ax))));r.fol[d]+=g});
+  r.money+=rTot(r)*R(5000,9000);
+  r.sus=clamp(r.sus+R(.5,2.6),0,100);r.faith=clamp(r.faith+R(-3,3),30,85);
+  if(r.protest>0)r.protest--;
+  const t=rTot(r);r.fac=t<500?1:t<1500?2:t<4000?3:4;
+  if(r.sus>68&&Math.random()<.4){r.sus-=R(12,22);r.money*=.85;news(`‘${r.n}’ 불우이웃 성금 기탁… “우연히 수사 앞두고”`,'n',{v:false})}
+  if(r.sus>=100){r.inv++;if(r.inv>=3){r.out=true;news(`[속보] ‘${r.n}’ ${r.lead} 체포… 신도들 “돈 돌려달라”`);L.push(`${r.n}이(가) 무너졌다! 그 구역 주민들이 풀려났다`);r.fol=Array(9).fill(0);return}}else r.inv=0;
+  if(shield()||S.hide>0)return;
+  const p=.07+r.anger*.045+S.day*.003+(rk===1?.07:0);
+  if(Math.random()<p){
+   if(Math.random()<.55){
+    if(S.shield){S.shield=0;const t=pick(EVD);S.ev.push({r:i,t});L.push(`${r.n}의 위장 신도를 이중 스파이로 역이용! ‘${t}’ 확보`);return}
+    if(Math.random()<.07*sec()){L.push(`${r.n}의 폭로 시도를 보안팀이 막았다`);return}
+    const v=Math.round(R(3,7)*(S.sus>=60?1.5:1)*(S.fol[7]>=50?1.2:1));addSus(v);
+    news(`[단독] ‘${S.name}’ ${pick(EVD)} 입수… 교주 “합성”`,'n',{c:[`${r.n} 쪽에서 흘린 거라던데`,pick(CMT)]});
+    L.push(`${r.n}의 폭로: 의심도 +${v}`);
+   }else{
+    let d=0,b=-1;for(let k=0;k<9;k++){const v=S.fol[k]*(r.fol[k]>0?1.5:1);if(v>b){b=v;d=k}}
+    const rate=clamp((72-S.faith)/250+.02,.01,.15);const v=Math.round(S.fol[d]*rate*R(.7,1.2));
+    if(v>0){S.fol[d]-=v;r.fol[d]+=v;S.lostTotal+=v;L.push(`${r.n}의 개종 공작: ${D[d].n} 신도 ${num(v)}명을 빼앗겼다`)}
+   }
+  }
+  // rivals vs rivals (flavor)
+  if(Math.random()<.12){const o=S.rv.filter(x=>x!==r&&!x.out);if(o.length){const t=pick(o);t.sus=clamp(t.sus+R(4,9),0,100);news(`‘${r.n}’ vs ‘${t.n}’ 폭로전… “저쪽이 진짜 사이비”`,'n',{c:['둘 다 같은 거 아님?','팝콘 각']})}}
+ });
+}
+function settle(L){
+ let gained=[];
+ for(let d=0;d<9;d++){
+  const vals=[S.fol[d],...S.rv.map(r=>r.out?0:r.fol[d])];const mx=Math.max(...vals);
+  let w=mx<20?null:vals.indexOf(mx);w=w===null?null:w===0?'p':w-1;
+  if(w==='p'&&S.rep[d]!=='p')gained.push(D[d].n);
+  S.rep[d]=w;
+ }
+ const n=S.rep.filter(x=>x==='p').length;
+ L.push(`21시 구역 정산: 대표 교단 구역 ${n}곳${gained.length?` (새로 차지: ${gained.join(', ')})`:''}`);
+}
+function crises(L){
+ if(S.pd>0){if(S.lawyer>0){S.lawyer--;L.push('변호사가 방송을 하루 늦췄다')}else{S.pd--;if(S.pd===0){addSus(25);S.faith=clamp(S.faith-8,0,100);news(`[탐사보도] 잠입 3주, ‘${S.name}’의 민낯… “헌금 안 내면 지옥”`,'n',{c:['방송 보고 엄마한테 전화함','이 정도면 다큐가 아니라 코미디']});L.push('탐사보도 방송: 의심도 +25, 신앙도 −8')}else L.push(`탐사보도 방송까지 ${S.pd}일`)}}
+ else if(S.sus>=60&&Math.random()<.3){S.pd=3;news(`“신도로 위장해 들어갔다” 방송사 탐사보도팀 잠입설`,'n',{v:false});L.push('탐사보도 PD가 잠입했다는 소문 (3일 뒤 방송)')}
+ if(S.leavers>=160){let d=S.fol.indexOf(Math.max(...S.fol));S.protest[d]=5;S.leavers-=160;news(`‘${S.name}’ 피해자 가족모임, ${D[d].n}에서 시위… “우리 엄마 돌려내라”`,'n',{v:'아빠가 집을 담보로 대출받은 걸 장례식 날 알았어요.'});L.push(`피해자 가족모임 시위: ${D[d].n} 포교·헌금 5일간 감소`)}
+ const wb=cadres().find(c=>c.faith<35);
+ if(wb&&Math.random()<.35){S.cards=S.cards.filter(c=>c!==wb);addSus(12);const r=pick(S.rv.filter(x=>!x.out)||S.rv);news(`전직 간부 ${wb.n} “교주가 시킨 대로 했다”… ‘${r?r.n:'경쟁 교단'}’ 통해 자료 공개`);L.push(`내부 고발자 발생 (${wb.n}): 의심도 +12`)}
+ const sc=.02+.01*Object.keys(S.shop).length;
+ if(Math.random()<sc){S.faith=clamp(S.faith-15,0,100);addSus(5);news(`교주, 신도 헌금으로 수입차 3대… “기도용 차량”`,'n',{c:['기도용 차량 ㅋㅋㅋ 나도 출근용 기도 차 필요','신도들 버스 타고 다니는데?']});L.push('교주 스캔들: 신앙도 −15')}
+ if(S.celeb&&Math.random()<.06){S.celeb=false;addSus(10);S.faith=clamp(S.faith-10,0,100);news(`톱배우 A씨 음주운전… 차 안에서 ‘${S.name}’ 어록 달력 발견`);L.push('연예인 신도 스캔들: 의심도 +10')}
+ if(S.sus>=30&&S.sus<60&&Math.random()<.22){addSus(2);news(`[신명일보 단신] ‘${S.name}’ 관련 문의 잇따라`,'n',{c:['우리 동네에도 있음ㄷㄷ 설문조사하자고 했음']});L.push('지역 언론 단신: 의심도 +2')}
+ if(S.bg==='yt'&&Math.random()<.2){S.faith=clamp(S.faith-3,0,100);L.push('옛 유튜브 채널에 악플 폭탄: 신앙도 −3')}
+}
+
+/* ---------- final / endings ---------- */
+function finalModal(){
+ const p=S.sus<50?0:Math.min(100,(S.sus-50)*2);
+ const truth=S.cons>=70;
+ openM(`<h2>심판의 날 — 신명시 합동 수사</h2>
+ <p>오늘 밤 경찰이 신명시의 모든 교단을 들이친다. 지금 의심도 <b>${Math.round(S.sus)}</b>, 체포 확률은 <b class="red">${Math.round(p)}%</b>.</p>
+ <p class="mut sm">체포되면 시즌 재산의 70%가 몰수된다. 해외 계좌: ${won(S.offshore)}</p>
+ <div class="opts">
+  <button class="btn" data-a="final" data-x="stay">끝까지 버틴다<small>체포를 피하고 영향력 1위면 ‘대교주’</small></button>
+  <button class="btn" data-a="final" data-x="flee" ${S.offshore>=1e8?'':'disabled'}>해외로 도피한다<small>해외 계좌 1억원 이상 필요 · 남은 헌금과 신도는 버린다</small></button>
+  <button class="btn gh" data-a="final" data-x="surr">자수한다<small>몰수 대신 다음 시즌 시작 보너스</small></button>
+  ${truth?`<button class="btn pk" data-a="final" data-x="truth">교단을 해체하고 헌금을 돌려준다<small>…정말로?</small></button>`:''}
+ </div>`);
+}
+function finish(x){
+ if(x==='stay'){const p=S.sus<50?0:(S.sus-50)*2;ending(Math.random()*100<p?'arrest':myRank()===1?'king':'survive')}
+ else ending(x);
+}
+function ending(k){
+ S.ended=k;
+ const rk=myRank(),inf=myInf();
+ const rv=S.rv.filter(r=>!r.out).map(r=>{const p=r.sus<50?0:(r.sus-50)*2;return{r,caught:Math.random()*100<p}});
+ let worth=S.money+S.offshore,h,t,sub;
+ if(k==='king'){h=`‘${S.name}’ 교주, 합동 수사 피하고 신명시 1위`;sub='대교주';t='법망은 그물이었고, 당신은 그물보다 컸다. 다음 시즌까지 서버에 ‘대교주’ 칭호가 걸린다.'}
+ else if(k==='survive'){h=`‘${S.name}’ 수사망 빠져나가… 영향력 ${rk}위`;sub='살아남은 교주';t='살아남았지만 1등은 아니었다. 신도들은 내년에도 헌금을 낼 것이다.'}
+ else if(k==='flee'){worth=S.offshore;h=`‘${S.name}’ 교주, 수사 직전 출국… 신도들 “공항에서 기다린다”`;sub='해외 도피';t='공항 라운지의 커피는 맛있었다. 남겨진 신도들의 댓글은 읽지 않기로 했다.'}
+ else if(k==='arrest'){worth=(S.money+S.offshore)*.3;h=`[포토] ‘${S.name}’ 교주 포토라인… “신도들께 죄송, 억울하다”`;sub='구속';t='시즌 재산의 70%가 몰수됐다. 포토라인의 플래시는 기적 쇼보다 밝았다.'}
+ else if(k==='surr'){worth=0;store.set('kyoju_bonus',1);h=`‘${S.name}’ 교주 자진 출석… “다 내려놓겠다”`;sub='자수';t='모든 것을 내려놓았다. 다음 시즌은 헌금 1,000만원을 더 들고 시작한다.'}
+ else{worth=0;h=`‘${S.name}’ 스스로 해체… 헌금 ${won(S.money)} 신도들에게 반환`;sub='진짜 깨달음';t='교단을 해체하고 남은 헌금을 돌려줬다. 그래도 돌아오지 않는 것들이 있다는 걸, 이제는 안다.'}
+ const score=Math.round(worth+inf*1e4);
+ const hof=store.get('kyoju_hof')||[];hof.unshift({n:S.name,e:sub,s:score,d:new Date().toLocaleDateString('ko-KR')});hof.length=Math.min(hof.length,10);store.set('kyoju_hof',hof);
+ const after=k==='truth'?S.cards.slice(0,4).map(c=>`<li>${esc(c.n)}(${c.a}세): ${pick(['돌려받은 돈으로 가게를 다시 열었다','명절에 가족과 다시 밥을 먹었다','복학 신청서를 냈다','아직 상담을 받고 있다','교주를 고소하지 않기로 했다'])}</li>`).join(''):'';
+ save();
+ openM(`<p class="mut sm">신명일보 · 시즌 마지막 날</p>
+ <span class="tag gold">${sub}</span>
+ <h2 style="font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:28px;margin-top:8px">${esc(h)}</h2>
+ <p>${t}</p>
+ <div class="kv" style="margin:14px 0">
+  <div><span>시즌 점수</span><b>${num(score)}</b></div>
+  <div><span>남은 재산</span><b>${won(worth)}</b></div>
+  <div><span>빚 3억</span><b>${worth>=S.debt?'청산':'못 갚음'}</b></div>
+  <div><span>영향력</span><b>${num(inf)} (${rk}위)</b></div>
+ </div>
+ <div class="news"><h4>신도들이 잃은 것</h4><p style="font-family:'Noto Sans KR';font-size:15px">사연 이벤트로 받은 헌금 <b class="red">${won(S.harm)}</b> · 떠나거나 빼앗긴 신도 <b class="red">${num(S.lostTotal)}명</b> · 간부·열성 신도 ${S.cards.length}명의 누적 헌금 <b class="red">${won(S.cards.reduce((a,c)=>a+c.give,0))}</b></p><div class="v">${esc(pick(VICTIM))}</div></div>
+ ${after?`<h3>그 뒤 이야기</h3><ul>${after}</ul>`:''}
+ <h3>라이벌들의 최후</h3><ul>${S.rv.map(r=>`<li>${esc(r.n)}: ${r.out?'시즌 중 무너짐':rv.find(x=>x.r===r).caught?'합동 수사에서 체포':'살아남음'}</li>`).join('')}</ul>
+ <h3>교주 명예의 전당</h3><table><tr><th>교단</th><th>엔딩</th><th>점수</th></tr>${hof.map(e=>`<tr><td>${esc(e.n)}</td><td>${esc(e.e)}</td><td>${num(e.s)}</td></tr>`).join('')}</table>
+ <div class="opts"><button class="btn pk" data-a="newSeason">새 시즌 시작</button></div>`,true);
+}
+
+/* ---------- debate ---------- */
+const DT={t:'말빨',m:'기적 쇼',e:'감성팔이'};
+const BEAT={t:'m',m:'e',e:'t'};
+const AXT={f:'t',m:'m',h:'e'};
+const AUD={t:['논리 미쳤다 ㄷㄷ','트릭 다 까발려짐 ㅋㅋ'],m:['방금 비둘기 어디서 나옴?','연출인 거 알아도 소름'],e:['나 왜 울고 있냐','엄마 생각나서 껐다']};
+function startDebate(i){
+ const hand=[];for(let k=0;k<7;k++)hand.push(pick(['t','m','e']));
+ live={dbt:{i,hand,rd:0,ps:0,rs:0,log:[]}};drawDebate();
+}
+function drawDebate(){
+ const g=live.dbt,r=S.rv[g.i];
+ const done=g.rd>=5;
+ let res='';
+ if(done){
+  const win=g.ps>g.rs,draw=g.ps===g.rs;
+  if(win){const d=r.fol.indexOf(Math.max(...r.fol));const v=Math.min(Math.round(rTot(r)*.04*weak(r)),r.fol[d],Math.max(0,FAC[S.fac].cap-total()));r.fol[d]-=v;S.fol[d]+=v;S.fame+=Math.round(80*weak(r));res=`<p><b>승리!</b> 영향력 +${Math.round(80*weak(r))}, ${esc(r.n)} 신도 ${num(v)}명이 넘어왔다.</p>`;news(`공개 교리 토론 생중계… ‘${S.name}’ 교주 압승, 동접 3만`,'n',{c:['토론이 아니라 쇼였음 ㅋㅋ','근데 재밌긴 했다'],v:false});checkCards()}
+  else if(draw)res='<p><b>무승부.</b> 시청자들만 즐거웠다.</p>';
+  else{const v=Math.round(total()*.03);const d=S.fol.indexOf(Math.max(...S.fol));const vv=Math.min(v,S.fol[d]);S.fol[d]-=vv;r.fol[d]+=vv;S.lostTotal+=vv;res=`<p><b>패배.</b> 신도 ${num(vv)}명이 ${esc(r.n)}로 넘어갔다.</p>`;news(`교리 토론서 ‘${S.name}’ 교주 말문 막혀… 밈 등극`,'n',{v:false})}
+  S.log.unshift(`${S.day}일차 · ${r.n}와 교리 토론 ${win?'승':draw?'무':'패'}`);
+  save();
+ }
+ openM(`<h2>공개 교리 토론 vs ${esc(r.n)}</h2>
+ <p class="sm mut">말빨은 기적 쇼를, 기적 쇼는 감성팔이를, 감성팔이는 말빨을 이긴다. 같은 카드끼리는 교리 성향(공포→말빨, 신비→기적 쇼, 힐링→감성팔이)이 강한 쪽이 이긴다.</p>
+ <div class="vs"><span style="color:var(--pk)">${g.ps}</span><span class="sm mut">${done?'종료':`${g.rd+1} / 5 라운드`}</span><span style="color:${r.c}">${g.rs}</span></div>
+ ${g.log.slice(-3).map(x=>`<p class="sm">${x}</p>`).join('')}
+ ${done?res+'<div class="opts"><button class="btn" data-a="close">닫기</button></div>':`<div class="hand">${g.hand.map((c,k)=>`<button class="btn ${c==='t'?'':c==='m'?'gd':'pk'}" data-a="dpick" data-x="${k}">${DT[c]}</button>`).join('')}</div>`}`,done);
+}
+function debatePick(k){
+ const g=live&&live.dbt;if(!g||g.rd>=5)return;const r=S.rv[g.i];
+ const c=g.hand.splice(k,1)[0];
+ const fav=AXT[r.ax];const rc=Math.random()<.45?fav:pick(['t','m','e']);
+ let w;
+ if(BEAT[c]===rc)w=1;else if(BEAT[rc]===c)w=-1;else{const pp=Object.keys(S.ax).filter(a=>AXT[a]===c).reduce((a,x)=>a+S.ax[x],0),rp=AXT[r.ax]===c?2:0;w=pp>rp?1:pp<rp?-1:0}
+ if(w>0)g.ps++;else if(w<0)g.rs++;
+ const cm=pick(AUD[w>=0?c:rc]);
+ g.log.push(`${g.rd+1}R · 나: <b>${DT[c]}</b> / 상대: <b>${DT[rc]}</b> → ${w>0?'승':w<0?'패':'무'} <span class="mut">“${cm}”</span>`);
+ g.rd++;drawDebate();
+}
+
+/* ---------- rally ---------- */
+function startRally(){
+ if(!isSat()||S.rally===S.day||S.hide>0)return;
+ S.rally=S.day;save();
+ const pw=[Math.sqrt(total())*1.4,...S.rv.map(r=>r.out?0:Math.sqrt(rTot(r))*1.4)];
+ live={ral:{t:15,pw,sc:pw.map(()=>1),cards:{led:1,cad:1,lunch:1},led:false}};
+ drawRally();
+ live.ral.h=setInterval(()=>{
+  const g=live&&live.ral;if(!g)return;
+  g.t-=.25;
+  g.pw.forEach((p,i)=>{if(i===0)g.sc[0]+=p*.25*(g.led?1.25:1);else g.sc[i]+=p*.25*R(.7,1.5)});
+  if(g.t<=0){clearInterval(g.h);endRally()}else paintRally();
+ },250);
+}
+function drawRally(){
+ const g=live.ral;
+ openM(`<h2>토요 대형 집회 — 신명시 광장</h2>
+ <p class="sm mut">신도를 동원하고 함성 버튼을 연타해 광장을 차지하라. 1위는 1주일간 영향력 +10%, 대가로 의심도 +15.</p>
+ <div id="rbar" class="bar" style="height:28px;margin:10px 0"></div>
+ <div id="rleg" class="legend"></div>
+ <p class="big" id="rt" style="margin-top:10px">${Math.ceil(g.t)}초</p>
+ <div class="row" style="margin-top:8px">
+  <button class="btn gh" data-a="rcard" data-x="led" id="c-led">LED 전광판<small>남은 시간 함성 +25%</small></button>
+  <button class="btn gh" data-a="rcard" data-x="cad" id="c-cad">간부 총동원<small>간부 수만큼 즉시 점유</small></button>
+  <button class="btn gh" data-a="rcard" data-x="lunch" id="c-lunch">무료 도시락<small>200만원, 즉시 점유</small></button>
+ </div>
+ <button id="shout" class="btn pk">함성!</button>`,false,true);
+ $('#shout').addEventListener('pointerdown',e=>{e.preventDefault();const g=live&&live.ral;if(!g||g.t<=0)return;g.sc[0]+=(1.2+Math.sqrt(total())/30)*(g.led?1.25:1);paintRally()});
+ paintRally();
+}
+function paintRally(){
+ const g=live.ral,sum=g.sc.reduce((a,b)=>a+b,0),cs=['var(--pk)',...S.rv.map(r=>r.c)],ns=[S.name,...S.rv.map(r=>r.n)];
+ $('#rbar').innerHTML=g.sc.map((v,i)=>`<i style="width:${v/sum*100}%;background:${cs[i]}"></i>`).join('');
+ $('#rleg').innerHTML=g.sc.map((v,i)=>S.rv[i-1]&&S.rv[i-1].out?'':`<span><i style="background:${cs[i]}"></i>${esc(ns[i])} ${Math.round(v/sum*100)}%</span>`).join('');
+ $('#rt').textContent=Math.max(0,Math.ceil(g.t))+'초';
+}
+function rallyCard(x){
+ const g=live&&live.ral;if(!g||!g.cards[x])return;
+ if(x==='lunch'){if(S.money<2e6)return toast('헌금이 모자란다');S.money-=2e6;g.sc[0]+=Math.sqrt(total())*3}
+ if(x==='cad')g.sc[0]+=cadres().length*Math.sqrt(total())*.8+5;
+ if(x==='led')g.led=true;
+ g.cards[x]=0;const b=$('#c-'+x);if(b)b.disabled=true;paintRally();
+}
+function endRally(){
+ const g=live.ral,mx=Math.max(...g.sc),w=g.sc.indexOf(mx),sum=g.sc.reduce((a,b)=>a+b,0);
+ let t;
+ if(w===0){S.buff=S.day+7;addSus(15);t=`<p><b>광장 점유 1위!</b> (${Math.round(mx/sum*100)}%) 1주일간 영향력 +10%. 대가로 의심도 +15.</p>`;news(`신명시 광장 ‘${S.name}’ 인파로 마비… 교통 통제 3시간`,'n',{c:['토요일에 버스 못 탐','함성 소리 우리 집까지 들림']})}
+ else{const r=S.rv[w-1];r.fame+=100;t=`<p><b>${esc(r.n)}</b>이(가) 광장을 차지했다. 내 점유율 ${Math.round(g.sc[0]/sum*100)}%.</p>`;news(`광장 집회 ‘${r.n}’ 압도… 다른 교단 “동원 의혹”`,'n',{v:false})}
+ live=null;save();
+ openM(`<h2>집회 결과</h2>${t}<div class="opts"><button class="btn" data-a="close">닫기</button></div>`,true);
+}
+
+/* ---------- modals ---------- */
+function openM(h,closable=true,lock=false){$('#mbox').innerHTML=(closable&&!lock?'':'')+h;$('#modal').hidden=false;$('#modal').dataset.lock=lock?'1':'';const f=$('#mbox button:not([disabled])');f&&f.focus()}
+function closeM(){if(live&&live.ral&&live.ral.h)clearInterval(live.ral.h);$('#modal').hidden=true;$('#modal').dataset.lock='';if(live&&(live.ral||live.dbt))live=null}
+function openEvent(i){
+ const e=S.q[i];if(!e)return;const s=ST[e.k];
+ openM(`<span class="tag ${s.crisis?'':'gold'}">${s.crisis?'위기':'신도 사연'}</span>
+ <h2 style="margin-top:8px">${s.t}</h2><p>${esc(s.b(e.p))}</p>
+ <div class="opts">${s.o.map((o,k)=>`<button class="btn ${k===0?'':'gh'}" data-a="evo" data-x="${i}:${k}" ${o.ok&&!o.ok(e.p)?'disabled':''}>${o.t}<small>${esc(o.d(e.p))}</small></button>`).join('')}</div>
+ <p class="sm mut" style="margin-top:10px">결정하지 않고 하루를 마감하면 “${s.o[s.def].t}”로 처리된다.</p>`);
+}
+function openDoc(keep){
+ if(!keep)live={w:S.w.slice()};
+ const w=live.w;
+ openM(`<h2>교리 고치기</h2><p class="sm mut">고칠 때마다 신도 8%가 떠난다. 교주의 말 바꾸기에는 대가가 따른다.</p>
+ ${W.map((sl,s)=>`<div class="slot"><p class="sm"><b>${['첫째 교리','둘째 교리','셋째 교리'][s]}</b></p><div class="row">${sl.map((x,i)=>`<button aria-pressed="${w[s]===i}" data-a="docSet" data-x="${s}:${i}" class="btn gh" style="min-height:40px">${x.t} <span class="mut sm">${AXN[x.a]}</span></button>`).join('')}</div></div>`).join('')}
+ <div class="preview" style="margin-top:12px"><span class="sm mut">새 교단명</span><div class="bh" style="font-size:30px;color:var(--pk)">${cultName(w)}</div></div>
+ <div class="opts"><button class="btn pk" data-a="docOk">${w.join()===S.w.join()?'그대로 둔다':'이 교리로 바꾼다'}</button></div>`);
+}
+function report(){
+ const r=S.last;if(!r)return;
+ openM(`<p class="mut sm">${r.day}일차 밤 → ${S.day}일차 (${dow()}요일, ${week()}주차 ${STAGE[week()-1]})</p>
+ <h2>자리를 비운 동안 일어난 일</h2>
+ <ul>${r.L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <div class="kv"><div><span>헌금</span><b>${won(S.money)}</b></div><div><span>신도</span><b>${num(total())}명</b></div><div><span>의심도</span><b class="${S.sus>=60?'red':''}">${Math.round(S.sus)} (${r.sus>=0?'+':''}${Math.round(r.sus)})</b></div><div><span>오늘의 사연</span><b>${S.q.length}건</b></div></div>
+ <div class="opts"><button class="btn pk" data-a="close">오늘을 시작한다</button></div>`);
+}
+
+/* ---------- views ---------- */
+const TABS=[['hq','본부','<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>'],['city','신명시','<path d="M3 21V8l5-3v16zm7 0V3h5v18zm7 0v-9l4 2v7z"/>'],['fol','신도','<circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 21c0-5 4-8 8-8s8 3 8 8zm16 0c0-3-1-5-3-6 4-1 9 1 9 6z"/>'],['war','전쟁','<path d="M4 3h4l9 9-4 4-9-9zm12 10 5 5-3 3-5-5z"/>'],['news','뉴스','<path d="M3 4h15v16H5a2 2 0 0 1-2-2zm15 4h3v10a2 2 0 0 1-2 2h-1zM6 7v4h9V7zm0 6v2h9v-2zm0 4v1h9v-1z"/>']];
+function top(){
+ const ap=Array.from({length:5},(_,i)=>`<i class="${i<S.ap?'on':''}"></i>`).join('');
+ $('#top').innerHTML=`<div class="nm"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc928"/><circle cx="20" cy="22" r="10" fill="#f1c29b"/><rect x="12" y="19" width="7" height="4" rx="1.5" fill="#18121b"/><rect x="21" y="19" width="7" height="4" rx="1.5" fill="#18121b"/><path d="M15 27q5 4 10 0" stroke="#18121b" stroke-width="2" fill="none"/></svg><div>${esc(S.name)}<small>${S.day}일차 ${dow()}요일 · ${STAGE[week()-1]}</small></div></div>
+ <div class="stats"><span>헌금 <b>${won(S.money)}</b></span><span>신도 <b>${num(total())}</b>/${num(FAC[S.fac].cap)}</span><span>영향력 <b>${num(myInf())}</b> ${myRank()}위</span><span>의심도 <b>${Math.round(S.sus)}</b></span><span>행동력 <span class="ap">${ap}</span></span></div>
+ <button id="end" data-a="end">${S.day>=28?'심판의 날 →':'하루 마감 →'}</button>`;
+ $('#tabs').innerHTML=TABS.map(([k,n,ic])=>{const dot=k==='hq'&&S.q.length?S.q.length:k==='news'&&S.unread?S.unread:0;return`<button data-a="tab" data-x="${k}" aria-current="${tab===k}"><svg viewBox="0 0 24 24" fill="currentColor">${ic}</svg>${n}${dot?`<span class="dot">${dot}</span>`:''}</button>`}).join('');
+}
+function gauge(v){return`<div class="gauge ${v>=60?'hot':''}"><i style="width:${v}%"></i><span class="tk" style="left:30%"></span><span class="tk" style="left:60%"></span><span class="tk" style="left:85%"></span></div><div class="row sm mut" style="justify-content:space-between;margin-top:4px"><span>조용함</span><span>주목 30</span><span>위험 60</span><span>붕괴 85</span><span>수사 100</span></div>`}
+function vHQ(){
+ const todo=S.q.map((e,i)=>`<button class="todo ${ST[e.k].crisis?'w':''}" data-a="ev" data-x="${i}"><b>${ST[e.k].t}</b><span>${ST[e.k].crisis?'위기':'신도 사연'} · 오늘 안에 결정</span></button>`);
+ if(isSat()&&S.rally!==S.day&&!S.hide)todo.unshift(`<button class="todo" data-a="rally"><b>토요 대형 집회 입장</b><span>실시간 15초 광장 점유전</span></button>`);
+ if(S.inv)todo.unshift(`<div class="todo w"><b>수사 진행 중 — ${S.inv}일 남음</b><span>의심도를 85 아래로 내리지 못하면 체포된다</span></div>`);
+ if(S.pd)todo.unshift(`<div class="todo w"><b>탐사보도 방송까지 ${S.pd}일</b><span>변호사로 늦추거나 충성도 점검으로 PD를 찾아내라</span></div>`);
+ if(S.hide)todo.unshift(`<div class="todo w"><b>교주 잠적 중 (${S.hide}일)</b><span>하루를 마감하며 기다리자</span></div>`);
+ const shopH=SHOP.map(it=>`<div class="card"><div class="hd"><b>${it.n}</b><span class="tag ${it.k==='굿즈'?'gold':''}">${it.k}</span></div><span class="sm mut">${it.d}</span><span class="sm">${it.flat?`하루 ${won(it.flat)}`:`신도 1명당 하루 ${won(it.per)}`} · 의심도 하루 +${it.sus}${it.tax?' · 세무조사 위험':''}</span>${S.shop[it.id]?`<span class="tag">${S.shop[it.id]}일차부터 운영 중</span>`:`<button class="btn" data-a="buy" data-x="${it.id}" ${S.money<it.cost?'disabled':''}>개시 ${won(it.cost)}</button>`}</div>`).join('');
+ const nx=FAC[S.fac+1];
+ const crs=[
+  ['don1','기부 쇼','1,000만원 · 의심도 −12',S.money>=1e7],
+  ['don2','통 큰 기부 쇼','5,000만원 · 의심도 −30',S.money>=5e7],
+  ['lawyer','변호사 선임','500만원 · 탐사보도 2일 지연',S.pd>0&&S.money>=5e6],
+  ['sue','언론 소송','1,000만원 · 3일간 의심도 동결, 지면 +15',S.freeze===0&&S.money>=1e7],
+  ['cut','간부 꼬리 자르기','간부 1명 잃음 · 의심도 −25',cadres().length>0],
+  ['conn','인맥 동원','인맥 3 · 의심도 −15',S.conn>=3],
+  ['hide','교주 잠적','3일 행동 불가 · 매일 의심도 −10',!S.hide],
+ ].map(([k,n,d,ok])=>`<button class="btn gh" data-a="cr" data-x="${k}" ${ok?'':'disabled'}>${n}<small>${d}</small></button>`).join('');
+ return`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-bottom:20px">
+  <div class="pan"><h2>오늘의 할 일</h2>${todo.join('')||'<p class="mut">처리할 일이 없다. 포교하러 신명시로 가자.</p>'}
+   ${S.last?`<h3 style="margin-top:14px">어젯밤 요약</h3><ul class="sm" style="padding-left:18px;margin:0">${S.last.L.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  <div class="pan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">의심도</h2><span class="tag">${susStage(S.sus)}</span></div>
+   <p class="big ${S.sus>=60?'red':''}" style="margin:10px 0">${Math.round(S.sus)}</p>${gauge(S.sus)}
+   <div class="kv" style="margin-top:14px">
+    <div><span>평균 신앙도</span><b>${Math.round(S.faith)}</b></div><div><span>인맥</span><b>${S.conn}/10</b></div>
+    <div><span>시설</span><b style="font-size:16px">${FAC[S.fac].n}</b></div><div><span>보안 등급</span><b>${sec()}</b></div>
+    <div><span>빚</span><b style="font-size:16px">${won(S.debt)}</b></div>${week()===4||S.offshore?`<div><span>해외 계좌</span><b style="font-size:16px">${won(S.offshore)}</b></div>`:''}
+   </div></div></div>
+ <div class="sec"><h2>위기 대응</h2><p class="sm mut">의심도는 저절로 내려가지 않는다. 헌금을 써야 한다.</p><div class="chs">${crs}</div></div>
+ ${week()===4?`<div class="sec pan" style="border-color:var(--rd)"><h2>도피 자금 빼돌리기</h2><p class="sm">해외 계좌로 옮긴 돈은 해외 도피 엔딩에서 지킬 수 있다. 1억원 이상이면 도피 가능. 옮길 때마다 의심도가 오른다.</p><div class="row"><button class="btn" data-a="off" data-x="10000000">1,000만원</button><button class="btn" data-a="off" data-x="50000000">5,000만원</button><button class="btn pk" data-a="off" data-x="all">전액</button></div></div>`:''}
+ <div class="sec"><h2>시설 확장</h2><div class="pan row" style="justify-content:space-between"><div><b>${FAC[S.fac].n}</b> <span class="mut sm">수용 ${num(FAC[S.fac].cap)}명 · 헌금 +${S.fac*10}% · 간부 자리 ${S.fac+2}</span>${nx?`<p class="sm" style="margin:4px 0 0">다음: <b>${nx.n}</b> 수용 ${num(nx.cap)}명 · 의심도 +5 · 큰 시설일수록 언론이 주목한다</p>`:''}</div>${nx?`<button class="btn pk" data-a="fac" ${S.money<facCost()?'disabled':''}>${won(facCost())}로 짓기</button>`:'<span class="tag gold">최고 단계</span>'}</div></div>
+ <div class="sec"><h2>돈벌이</h2><div class="grid">${shopH}</div></div>
+ <div class="sec"><h2>교리</h2><div class="pan row" style="justify-content:space-between"><div><b>${S.w.map((i,s)=>W[s][i].t).join(' + ')}</b><div class="ax" style="margin-top:6px">${['m','f','h'].map(a=>`<i>${AXN[a]} ${S.ax[a]}</i>`).join('')}</div><p class="sm mut" style="margin:6px 0 0">출신: ${BG.find(b=>b.id===S.bg).n} — ${BG.find(b=>b.id===S.bg).p}</p></div><button class="btn gh" data-a="doc">교리 고치기</button></div></div>`;
+}
+function vCity(){
+ const cs=['var(--pk)',...S.rv.map(r=>r.c)];
+ const tiles=D.map((d,i)=>{
+  const rep=S.rep[i],rc=rep==='p'?'var(--pk)':rep===null?'var(--line)':S.rv[rep].c;
+  const vals=[S.fol[i],...S.rv.map(r=>r.out?0:r.fol[i])];
+  return`<button class="tile" style="border-top-color:${rc}" aria-pressed="${sel===i}" data-a="sel" data-x="${i}">${ICON[d.id]}<b>${d.n}</b><span>내 신도 ${num(S.fol[i])}</span><span class="bar">${vals.map((v,k)=>`<i style="width:${v/d.pop*100}%;background:${cs[k]}"></i>`).join('')}</span><span class="hide-s">${rep==='p'?'대표: 우리 교단':rep===null?'대표 없음':'대표: '+esc(S.rv[rep].n)}</span></button>`}).join('');
+ const d=D[sel],rem=Math.max(0,d.pop-inD(sel));
+ const chs=CH.map((c,i)=>{const mult=d.ch[c.id];return`<button class="btn" data-a="rec" data-x="${i}" ${S.money<c.cost||S.ap<1||S.hide?'disabled':''}><b>${c.n}</b>${mult?` <span class="tag">${mult>=1?'×'+mult:'비추천'}</span>`:''}<small>${c.cost?won(c.cost):'무료'} · 의심도 +${(c.sus*d.sus).toFixed(1)} · ${c.d}</small></button>`}).join('');
+ return`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+ <div><div class="map">${tiles}</div><div class="legend"><span><i style="background:var(--pk)"></i>${esc(S.name)}</span>${S.rv.map(r=>`<span><i style="background:${r.c}"></i>${esc(r.n)}${r.out?' (붕괴)':''}</span>`).join('')}</div>
+ <p class="sm mut" style="margin-top:8px">타일 윗줄 색은 구역 대표 교단. 매일 밤 21시에 정산되고, 대표 교단은 그 구역 포교·헌금 +20%를 받지만 의심도가 더 오른다.</p></div>
+ <div class="pan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${d.n}</h2><span class="tag">${AXN[d.ax]} 교리가 잘 먹힘</span></div>
+  <p class="sm" style="margin-top:6px">${d.who} · ${d.tip}</p>
+  <div class="kv" style="margin:10px 0"><div><span>주민</span><b>${num(d.pop)}</b></div><div><span>남은 포교 대상</span><b>${num(rem)}</b></div><div><span>1명당 하루 헌금</span><b style="font-size:16px">${won(d.don)}</b></div><div><span>의심도 배율</span><b>×${d.sus}</b></div></div>
+  ${S.protest[sel]?`<p class="red sm"><b>피해자 가족모임 시위 중 (${S.protest[sel]}일)</b> — 포교 효율 −50%</p>`:''}
+  <h3>포교 지시 <span class="sm mut">(행동력 1)</span></h3><div class="chs">${chs}</div></div></div>`;
+}
+function vFol(){
+ const cs=S.cards.slice().sort((a,b)=>(b.rank==='간부')-(a.rank==='간부')||b.give-a.give);
+ const cards=cs.map(c=>{const fam=FAM[c.give>3e7?3:c.give>1e7?2:c.give>3e6?1:0];const hrs=(S.day-c.join+1)*(c.rank==='간부'?9:4);return`<div class="card"><div class="hd"><div><b>${esc(c.n)}</b> <span class="sm mut">${c.a}세 · ${esc(c.j)}</span></div><span class="tag ${c.rank==='간부'?'':'gold'}">${c.rank}</span></div><span class="sm">${esc(c.s)}.</span><div class="bar"><i style="width:${c.faith}%;background:${c.faith<35?'var(--rd)':'var(--ink)'}"></i></div><span class="sm mut">신앙도 ${Math.round(c.faith)}${c.faith<35&&c.rank==='간부'?' — 내부 고발 위험':''}</span><div class="loss">누적 헌금 <b>${won(c.give)}</b> · 봉사 <b>${num(hrs)}시간</b><br>${fam}</div>${c.rank==='열성'?`<button class="btn gh" data-a="promote" data-x="${c.id}" ${c.faith<60?'disabled':''}>간부로 임명${c.faith<60?' (신앙도 60 필요)':''}</button>`:''}</div>`}).join('');
+ return`<div class="sec"><h2>예배와 집회</h2><p class="sm mut">평균 신앙도 <b>${Math.round(S.faith)}</b>. 매일 저절로 떨어지고, 30 밑이면 신도가 무더기로 떠난다. 신앙도가 낮으면 라이벌에게 빼앗기기도 쉽다.</p>
+ <div class="bar" style="height:14px;margin-bottom:12px"><i style="width:${S.faith}%;background:${S.faith<30?'var(--rd)':'var(--pk)'}"></i></div>
+ <div class="chs">
+  <button class="btn" data-a="wor" data-x="s" ${S.ap<1||S.hide?'disabled':''}>교리 강의<small>무료 · 신앙도 +${S.bg==='aca'?8:6}</small></button>
+  <button class="btn" data-a="wor" data-x="r" ${S.ap<1||S.money<3e6||S.hide?'disabled':''}>부흥 집회<small>300만원 · 신앙도 +13</small></button>
+  <button class="btn gd" data-a="wor" data-x="m" ${S.ap<1||S.money<1e6||S.hide?'disabled':''}>기적 쇼<small>100만원 · 성공 ${Math.round((.5+.07*S.ax.m+(S.bg==='mag'?.2:0))*100)}% · 실패 시 망신</small></button>
+  <button class="btn gh" data-a="check" ${S.ap<1||S.hide?'disabled':''}>간부 충성도 점검<small>간부 신앙도 +12 · 스파이·PD 색출</small></button>
+ </div></div>
+ <div class="sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">간부와 열성 신도</h2><span class="sm mut">간부 ${cadres().length}/${S.fac+2} · 간부 1명당 헌금·포교 +4%</span></div>
+ <p class="sm mut" style="margin-top:6px">나머지 ${num(Math.max(0,total()-S.cards.length))}명은 숫자로만 남는다. 신도가 늘면 열성 신도 카드가 생긴다.</p>
+ <div class="grid">${cards||'<p class="mut">아직 열성 신도가 없다. 신도가 90명을 넘으면 첫 카드가 생긴다.</p>'}</div></div>`;
+}
+function vWar(){
+ const prot=shield();
+ const rv=S.rv.map((r,i)=>{
+  const hit=S.hit.includes(i),dis=prot||S.atk>=3||hit||r.out||S.ap<1||S.hide;
+  const ev=S.ev.map((e,k)=>({e,k})).filter(x=>x.e.r===i);
+  const spy=S.spies.some(s=>s.r===i);
+  return`<div class="pan rv" style="border-left-color:${r.c}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.n)}</h3><span class="sm mut">${esc(r.lead)} · ${AXN[r.ax]}</span></div>
+  ${r.out?'<p class="red"><b>무너짐 — 교주 체포</b></p>':`<div class="kv" style="margin:10px 0"><div><span>신도</span><b>${num(rTot(r))}</b></div><div><span>영향력</span><b>${num(rInf(r))}</b></div><div><span>의심도</span><b class="${r.sus>=60?'red':''}">${Math.round(r.sus)}</b></div><div><span>신앙도·보안</span><b>${Math.round(r.faith)} · ${r.fac}</b></div></div>
+  ${weak(r)<1?'<p class="sm mut">약한 상대 — 공격으로 얻는 것이 크게 준다</p>':''}
+  <div class="chs">
+   <button class="btn" data-a="spy" data-x="${i}" ${dis||spy?'disabled':''}>${spy?'위장 신도 잠입 중':'위장 신도 잠입'}<small>300만원 · 성공 ${Math.round((.85-.12*r.fac)*100)}%</small></button>
+   <button class="btn" data-a="conv" data-x="${i}" ${dis?'disabled':''}>개종 공작<small>200만원 · 신앙도 낮은 신도를 노린다</small></button>
+   <button class="btn pk" data-a="debate" data-x="${i}" ${dis?'disabled':''}>공개 교리 토론<small>5라운드 카드 대결</small></button>
+  </div>
+  ${ev.length?`<h3 style="margin-top:12px">확보한 비리 자료</h3>${ev.map(({e,k})=>`<div class="row" style="margin-bottom:6px"><span class="tag gold">${esc(e.t)}</span><button class="btn gh" data-a="leak" data-x="${k}:press" ${dis?'disabled':''}>언론사</button><button class="btn gh" data-a="leak" data-x="${k}:tax" ${dis?'disabled':''}>국세청</button><button class="btn gh" data-a="leak" data-x="${k}:mom" ${dis?'disabled':''}>맘카페</button></div>`).join('')}`:''}`}
+  </div>`}).join('');
+ return`<div class="sec pan"><div class="row" style="justify-content:space-between"><h2 style="margin:0">칼보다 펜</h2><span class="tag">오늘 공격 ${S.atk}/3</span></div>
+ <p class="sm" style="margin-top:8px">${prot?`<b>신규 교주 보호막</b> — 3일차까지는 공격받지 않는 대신 공격도 못 한다.`:'같은 상대는 하루 1회. 공격할수록 그 교단의 원한이 쌓여 반격이 잦아진다.'} 언론사 제보는 의심도, 국세청은 헌금, 맘카페는 포교에 피해를 준다.</p>
+ <div class="row sm"><span>보안 등급 <b>${sec()}</b> (시설 ${S.fac} + 투자 ${S.secUp})</span><button class="btn gh" data-a="secup" ${S.secUp>=3||S.money<1e7?'disabled':''}>보안 투자 1,000만원</button>${S.shield?'<span class="tag gold">이중 스파이 대기 중</span>':''}</div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">${rv}</div>
+ ${S.log.length?`<div class="sec" style="margin-top:20px"><h3>공격 기록</h3><ul class="sm">${S.log.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
+}
+function vNews(){
+ const rk=ranking();
+ return`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+ <div><h2>신명일보</h2>${S.news.slice(0,40).map(n=>`<article class="news"><span class="sm mut" style="font-family:'Noto Sans KR'">${n.d}일차</span><h4>${esc(n.h)}</h4><div class="c">${n.c.map(c=>`<p>💬 ${esc(c)}</p>`).join('')}</div>${n.v?`<div class="v">피해 신도: “${esc(n.v)}”</div>`:''}</article>`).join('')}</div>
+ <div class="pan"><h2>시즌 랭킹</h2><table><tr><th>#</th><th>교단</th><th>영향력</th><th>의심도</th></tr>${rk.map((x,i)=>`<tr style="${x.me?'font-weight:900':''}"><td>${i+1}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${x.c};margin-right:6px"></span>${esc(x.n)}${x.out?' (붕괴)':''}</td><td>${num(x.inf)}</td><td>${Math.round(x.sus)}</td></tr>`).join('')}</table>
+ <p class="sm mut" style="margin-top:10px">시즌 점수 = 남은 재산 + 영향력 × 1만. 28일차 밤 합동 수사에서 의심도 50을 넘으면 1점당 체포 확률 +2%.</p></div></div>`;
+}
+const V={hq:vHQ,city:vCity,fol:vFol,war:vWar,news:vNews};
+function render(){if(!S)return;top();$('#main').innerHTML=V[tab]()}
+
+/* ---------- start ---------- */
+function setupUI(){
+ live=live&&live.w&&!S?live:{bg:null,w:[0,2,0]};
+ const sv=store.get(KEY),hof=store.get('kyoju_hof')||[],bonus=store.get('kyoju_bonus');
+ const w=live.w;
+ $('#setup').innerHTML=`${sv&&!sv.ended?`<div class="preview row" style="justify-content:space-between"><div><span class="sm mut">진행 중인 시즌</span><div class="bh" style="font-size:24px">${esc(sv.name)} · ${sv.day}일차</div></div><button class="btn pk" data-a="cont">이어하기</button></div>`:''}
+ <h2>교단 창립 신고서</h2>
+ ${bonus?'<p class="tag gold">자수 보너스: 이번 시즌 헌금 +1,000만원</p>':''}
+ <h3 style="margin-top:12px">1. 출신 배경</h3>
+ <div class="pick">${BG.map(b=>`<button aria-pressed="${live.bg===b.id}" data-a="bg" data-x="${b.id}"><b>${b.n}</b><span>${b.p}</span></button>`).join('')}</div>
+ <h3>2. 교리 세 줄</h3>
+ <div class="slots">${W.map((sl,s)=>`<div class="slot"><div class="row">${sl.map((x,i)=>`<button aria-pressed="${w[s]===i}" data-a="ws" data-x="${s}:${i}">${x.t}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="preview"><span class="sm mut">교단명</span><div class="bh">${cultName(w)}</div>
+  <div class="ax" style="margin-top:8px">${['m','f','h'].map(a=>`<i>${AXN[a]} ${axes(w)[a]}</i>`).join('')}</div>
+  <p class="sm mut" style="margin:8px 0 0">신비: 기적 쇼↑ · 공포: 신앙도 유지↑ 의심도↑ · 힐링: 포교↑ 이탈↑</p></div>
+ <button class="btn pk" style="width:100%;font-size:18px" data-a="go">${sv&&!sv.ended?'새로 창립하기 (진행 중인 시즌 삭제)':'교단 창립하기'}</button>
+ ${hof.length?`<h3 style="margin-top:18px">교주 명예의 전당</h3><table class="sm"><tr><th>교단</th><th>엔딩</th><th>점수</th></tr>${hof.slice(0,5).map(e=>`<tr><td>${esc(e.n)}</td><td>${esc(e.e)}</td><td>${num(e.s)}</td></tr>`).join('')}</table>`:''}
+ <p class="sm mut" style="margin-top:12px">프로토타입 — 진행 상황은 이 브라우저에만 저장된다. 라이벌 교단 4곳은 컴퓨터가 움직인다.</p>`;
+}
+function showStart(){$('#game').hidden=true;$('#start').hidden=false;live=null;setupUI();window.scrollTo(0,0)}
+function showGame(){$('#start').hidden=true;$('#game').hidden=false;tab='hq';live=null;render();if(S.ended)ending(S.ended)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.x,b)});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#modal').dataset.lock&&!(live&&live.dbt)&&!(S&&S.ended)){closeM();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!$('#modal').dataset.lock&&!(live&&live.dbt)&&!(S&&S.ended)){closeM();render()}});
+
+S=null;
+const sv=store.get(KEY);
+if(sv&&sv.v===1&&!sv.ended){live={bg:null,w:[0,2,0]}}
+showStart();
+}
+</script>
+</body>
+</html>
