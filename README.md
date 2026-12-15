@@ -10,8 +10,8 @@
 | 경로 | 내용 |
 |---|---|
 | `app/`, `components/`, `lib/` | Next.js 15 클라이언트 (UI만 담당) |
-| `supabase/migrations/0001~0004` | 테이블, 게임 로직, API 함수, 자동 마감(pg_cron) |
-| `supabase/setup.sql` | 위 4개 파일을 하나로 합친 것 (SQL Editor에 붙여넣기용) |
+| `supabase/migrations/0001~0005` | 테이블, 게임 로직, API 함수, 자동 마감(pg_cron), 보안 설정 |
+| `supabase/setup.sql` | 위 5개 파일을 하나로 합친 것 (SQL Editor에 붙여넣기용) |
 | `supabase/test/` | 로컬 테스트 전용 (실서버에 실행하지 말 것) |
 
 게임 계산은 모두 DB 함수에서 일어납니다. 테이블은 `game` 스키마에 있어 API로 직접 읽거나 쓸 수 없고,
